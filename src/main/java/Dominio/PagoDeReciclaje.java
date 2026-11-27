@@ -11,7 +11,7 @@ public class PagoDeReciclaje {
 
     //constructor sin parametors
     public PagoDeReciclaje(){
-        this(0, 0.0, new Date(), "Pendiente");
+        this(1, 0.0, new Date(), "Pendiente");
     }
 
     //Constructor parametrizado

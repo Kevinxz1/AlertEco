@@ -71,10 +71,10 @@ public class Recordatorio {
     }
 
     public void setFechaYHora(LocalDateTime fechaYHora) {
-        if (fechaYHora != null) {
+        if (fechaYHora != null && !fechaYHora.isBefore(LocalDateTime.now())) {
             this.fechaYHora = fechaYHora;
         } else {
-            System.out.println("Error: La fecha y hora no pueden ser nulas.");
+            System.out.println("Error: La fecha y hora deben ser futuras y no nulas.");
         }
     }
 

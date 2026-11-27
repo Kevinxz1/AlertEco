@@ -93,6 +93,44 @@ public class PagoDeReciclaje {
         return this;
     }
 
+    public double calcularMonto(String tipoDeMaterial, double pesoKg) {
+        if (tipoDeMaterial == null || pesoKg <= 0) {
+            return 0.0;
+        }
+        double tarifaPorKg;
+        switch (tipoDeMaterial.trim().toLowerCase()) {
+            case "plástico":
+            case "plastico":
+                tarifaPorKg = 0.50;
+                break;
+            case "vidrio":
+                tarifaPorKg = 0.30;
+                break;
+            case "papel":
+            case "cartón":
+            case "carton":
+                tarifaPorKg = 0.25;
+                break;
+            default:
+                tarifaPorKg = 0.20;
+                break;
+        }
+        return Math.round(pesoKg * tarifaPorKg * 100.0) / 100.0;
+    }
+
+    public boolean generarPago(EntregaDeReciclaje entrega) {
+        if (entrega == null) {
+            return false;
+        }
+        double montoCalculado = calcularMonto(entrega.getTipoDeMaterial(), entrega.getPesoOCantidadAproximada());
+        if (montoCalculado <= 0) {
+            return false;
+        }
+        setMontoDePago(montoCalculado);
+        generarPago();
+        return true;
+    }
+
     public boolean actualizaPago(double montoDePago, String estadoDePago){
         if(montoDePago <=0 || estadoDePago == null || estadoDePago.trim().isEmpty()){
             return false;

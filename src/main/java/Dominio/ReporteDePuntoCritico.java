@@ -180,6 +180,19 @@ public class ReporteDePuntoCritico {
         return tieneMismoEstado(otroReporte.getEstado());
     }
 
+    public boolean cerrarReporte(String notaDeResolucion) {
+        if ("Resuelto".equalsIgnoreCase(this.estado)) {
+            System.out.println("Aviso: El reporte ya fue atendido previamente.");
+            return false;
+        }
+        this.estado = "Resuelto";
+        if (notaDeResolucion != null && !notaDeResolucion.trim().isEmpty()) {
+            this.notaDeResolucion = notaDeResolucion;
+        }
+        this.fechaDeCierre = new Date();
+        return true;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

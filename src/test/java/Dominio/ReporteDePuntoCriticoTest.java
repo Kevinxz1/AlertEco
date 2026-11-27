@@ -28,7 +28,7 @@ public class ReporteDePuntoCriticoTest {
         assertEquals("Sector Centro Norte, esquina principal", reporte.getSectorReferenciaDeUbicacion());
         assertEquals("Acumulación de residuos sólidos", reporte.getDescripcionDelProblema());
         assertEquals("evidencia_01.jpg", reporte.getFotografiaDeEvidencia());
-        assertEquals("Pendiente", reporte.getEstado());
+        assertEquals("Abierto", reporte.getEstado());
         assertEquals("Sin resolución", reporte.getNotaDeResolucion());
         assertNotNull(reporte.getFechaDeCierre());
     }

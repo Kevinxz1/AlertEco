@@ -395,9 +395,9 @@ public class Administrador extends Usuario {
     @Override
     public String toString() {
         return "Administrador:" +
-                "\n" + super.toString() +
-                "\n- Lugares de acopio gestionados (" + lugaresDeAcopioGestionados.length + "): " + Arrays.toString(lugaresDeAcopioGestionados) +
-                "\n- Guías publicadas (" + guiasPublicadas.length + "): " + Arrays.toString(guiasPublicadas) +
-                "\n- Reportes resueltos (" + reportesResueltos.length + "): " + Arrays.toString(reportesResueltos);
+                "" + super.toString() +
+                "- Lugares de acopio gestionados (" + lugaresDeAcopioGestionados.length + "): " + Arrays.toString(lugaresDeAcopioGestionados) +
+                "- Guías publicadas (" + guiasPublicadas.length + "): " + Arrays.toString(guiasPublicadas) +
+                "- Reportes resueltos (" + reportesResueltos.length + "): " + Arrays.toString(reportesResueltos);
     }
 }

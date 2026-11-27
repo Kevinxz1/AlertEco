@@ -8,10 +8,12 @@ public class UsuarioDelHogar extends Usuario {
     private EntregaDeReciclaje[] entregasRegistradas;
     private ReporteDePuntoCritico[] reportesCreados;
     private Recordatorio[] recordatorios;
+    private PagoDeReciclaje[] pagosRecibidos;
 
     //sin parametros
     public UsuarioDelHogar() {
-        this(new EntregaDeReciclaje[0], new ReporteDePuntoCritico[0], new Recordatorio[0]);
+        this(new EntregaDeReciclaje[0], new ReporteDePuntoCritico[0],
+                new Recordatorio[0], new PagoDeReciclaje[0]);
     }
 
     //constructor parametrizado
@@ -20,36 +22,54 @@ public class UsuarioDelHogar extends Usuario {
                            String estadoDeLaCuenta) {
         this(idUsuario, nombresYApellidos, correoElectronico, telefonoDeContacto,
                 sectorDireccion, contrasena, estadoDeLaCuenta,
-                new EntregaDeReciclaje[0], new ReporteDePuntoCritico[0], new Recordatorio[0]);
+                new EntregaDeReciclaje[0], new ReporteDePuntoCritico[0],
+                new Recordatorio[0], new PagoDeReciclaje[0]);
     }
 
     public UsuarioDelHogar(EntregaDeReciclaje[] entregasRegistradas, ReporteDePuntoCritico[] reportesCreados,
                            Recordatorio[] recordatorios) {
+        this(entregasRegistradas, reportesCreados, recordatorios, new PagoDeReciclaje[0]);
+    }
+
+    public UsuarioDelHogar(EntregaDeReciclaje[] entregasRegistradas, ReporteDePuntoCritico[] reportesCreados,
+                           Recordatorio[] recordatorios, PagoDeReciclaje[] pagosRecibidos) {
         super();
         this.entregasRegistradas = new EntregaDeReciclaje[0];
         this.reportesCreados = new ReporteDePuntoCritico[0];
         this.recordatorios = new Recordatorio[0];
+        this.pagosRecibidos = new PagoDeReciclaje[0];
         setEntregasRegistradas(entregasRegistradas);
         setReportesCreados(reportesCreados);
         setRecordatorios(recordatorios);
+        setPagosRecibidos(pagosRecibidos);
     }
 
-    //Constructor completo (Usuario + UsuarioDelHogar)
     public UsuarioDelHogar(int idUsuario, String nombresYApellidos, String correoElectronico,
                            String telefonoDeContacto, String sectorDireccion, String contrasena,
                            String estadoDeLaCuenta, EntregaDeReciclaje[] entregasRegistradas,
                            ReporteDePuntoCritico[] reportesCreados, Recordatorio[] recordatorios) {
+        this(idUsuario, nombresYApellidos, correoElectronico, telefonoDeContacto,
+                sectorDireccion, contrasena, estadoDeLaCuenta,
+                entregasRegistradas, reportesCreados, recordatorios, new PagoDeReciclaje[0]);
+    }
+
+    public UsuarioDelHogar(int idUsuario, String nombresYApellidos, String correoElectronico,
+                           String telefonoDeContacto, String sectorDireccion, String contrasena,
+                           String estadoDeLaCuenta, EntregaDeReciclaje[] entregasRegistradas,
+                           ReporteDePuntoCritico[] reportesCreados, Recordatorio[] recordatorios,
+                           PagoDeReciclaje[] pagosRecibidos) {
         super(idUsuario, nombresYApellidos, correoElectronico, telefonoDeContacto,
                 sectorDireccion, contrasena, estadoDeLaCuenta);
         this.entregasRegistradas = new EntregaDeReciclaje[0];
         this.reportesCreados = new ReporteDePuntoCritico[0];
         this.recordatorios = new Recordatorio[0];
+        this.pagosRecibidos = new PagoDeReciclaje[0];
         setEntregasRegistradas(entregasRegistradas);
         setReportesCreados(reportesCreados);
         setRecordatorios(recordatorios);
+        setPagosRecibidos(pagosRecibidos);
     }
 
-    //Constructor copia (sobrecarga con parámetro referencia y this)
     public UsuarioDelHogar(UsuarioDelHogar otro) {
         this(otro != null ? otro.getIdUsuario() : 1,
                 otro != null ? otro.getNombresYApellidos() : "Kevin Galeas",
@@ -60,7 +80,8 @@ public class UsuarioDelHogar extends Usuario {
                 otro != null ? otro.getEstadoDeLaCuenta() : "Activo",
                 otro != null ? Arrays.copyOf(otro.entregasRegistradas, otro.entregasRegistradas.length) : new EntregaDeReciclaje[0],
                 otro != null ? Arrays.copyOf(otro.reportesCreados, otro.reportesCreados.length) : new ReporteDePuntoCritico[0],
-                otro != null ? Arrays.copyOf(otro.recordatorios, otro.recordatorios.length) : new Recordatorio[0]);
+                otro != null ? Arrays.copyOf(otro.recordatorios, otro.recordatorios.length) : new Recordatorio[0],
+                otro != null ? Arrays.copyOf(otro.pagosRecibidos, otro.pagosRecibidos.length) : new PagoDeReciclaje[0]);
     }
 
     //Get
@@ -76,9 +97,12 @@ public class UsuarioDelHogar extends Usuario {
         return recordatorios;
     }
 
+    public PagoDeReciclaje[] getPagosRecibidos() {
+        return pagosRecibidos;
+    }
+
     //Set
     public void setEntregasRegistradas(EntregaDeReciclaje[] entregasRegistradas) {
-        //Validación interna
         if (entregasRegistradas != null) {
             this.entregasRegistradas = entregasRegistradas;
         } else {
@@ -102,9 +126,16 @@ public class UsuarioDelHogar extends Usuario {
         }
     }
 
-    //Métodos de negocio
+    public void setPagosRecibidos(PagoDeReciclaje[] pagosRecibidos) {
+        if (pagosRecibidos != null) {
+            this.pagosRecibidos = pagosRecibidos;
+        } else {
+            System.out.println("Error: Los pagos recibidos no pueden ser nulos.");
+        }
+    }
 
-    //crud-
+    //Métodos de negocio
+    //CRUD Entregas Registradas
     public boolean crearEntregaRegistrada(EntregaDeReciclaje entrega) {
         if (entrega == null || buscarEntregaRegistrada(entrega) != null) {
             return false;
@@ -196,7 +227,7 @@ public class UsuarioDelHogar extends Usuario {
         return false;
     }
 
-    //CRUD: Reportes Creados
+    //CRUD Reportes Creados
     public boolean crearReporteCreado(ReporteDePuntoCritico reporte) {
         if (reporte == null || buscarReporteCreado(reporte) != null) {
             return false;
@@ -288,7 +319,7 @@ public class UsuarioDelHogar extends Usuario {
         return false;
     }
 
-    //CRUD: Recordatorios (Relación 1 a muchos - Composición) ---
+    //CRUD Recordatorios
     public boolean crearRecordatorio(Recordatorio recordatorio) {
         if (recordatorio == null || buscarRecordatorio(recordatorio) != null) {
             return false;
@@ -380,6 +411,98 @@ public class UsuarioDelHogar extends Usuario {
         return false;
     }
 
+    //CRUD Pagos Recibidos
+    public boolean crearPagoRecibido(PagoDeReciclaje pago) {
+        if (pago == null || buscarPagoRecibido(pago) != null) {
+            return false;
+        }
+        PagoDeReciclaje[] nuevoArreglo = Arrays.copyOf(pagosRecibidos, pagosRecibidos.length + 1);
+        nuevoArreglo[pagosRecibidos.length] = pago;
+        this.pagosRecibidos = nuevoArreglo;
+        return true;
+    }
+
+    public String consultarPagosRecibidos() {
+        if (pagosRecibidos.length == 0) {
+            return "No existen pagos recibidos.";
+        }
+        StringBuilder sb = new StringBuilder("Pagos recibidos:");
+        for (int i = 0; i < pagosRecibidos.length; i++) {
+            sb.append("\n[").append(i).append("] ").append(pagosRecibidos[i]);
+        }
+        return sb.toString();
+    }
+
+    public PagoDeReciclaje buscarPagoRecibido(PagoDeReciclaje pago) {
+        if (pago == null) {
+            return null;
+        }
+        for (PagoDeReciclaje actual : pagosRecibidos) {
+            if (actual != null && actual.equals(pago)) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
+    public PagoDeReciclaje buscarPagoRecibido(int indice) {
+        if (indice < 0 || indice >= pagosRecibidos.length) {
+            return null;
+        }
+        return pagosRecibidos[indice];
+    }
+
+    public boolean editarPagoRecibido(int indice, PagoDeReciclaje nuevoPago) {
+        if (indice < 0 || indice >= pagosRecibidos.length || nuevoPago == null) {
+            return false;
+        }
+        for (int i = 0; i < pagosRecibidos.length; i++) {
+            if (i != indice && pagosRecibidos[i] != null && pagosRecibidos[i].equals(nuevoPago)) {
+                return false;
+            }
+        }
+        pagosRecibidos[indice] = nuevoPago;
+        return true;
+    }
+
+    public boolean editarPagoRecibido(PagoDeReciclaje actual, PagoDeReciclaje nuevoPago) {
+        if (actual == null || nuevoPago == null) {
+            return false;
+        }
+        for (int i = 0; i < pagosRecibidos.length; i++) {
+            if (pagosRecibidos[i] != null && pagosRecibidos[i].equals(actual)) {
+                return editarPagoRecibido(i, nuevoPago);
+            }
+        }
+        return false;
+    }
+
+    public boolean eliminarPagoRecibido(int indice) {
+        if (indice < 0 || indice >= pagosRecibidos.length) {
+            return false;
+        }
+        PagoDeReciclaje[] nuevoArreglo = new PagoDeReciclaje[pagosRecibidos.length - 1];
+        for (int i = 0, j = 0; i < pagosRecibidos.length; i++) {
+            if (i != indice) {
+                nuevoArreglo[j++] = pagosRecibidos[i];
+            }
+        }
+        this.pagosRecibidos = nuevoArreglo;
+        return true;
+    }
+
+    public boolean eliminarPagoRecibido(PagoDeReciclaje pago) {
+        if (pago == null) {
+            return false;
+        }
+        for (int i = 0; i < pagosRecibidos.length; i++) {
+            if (pagosRecibidos[i] != null && pagosRecibidos[i].equals(pago)) {
+                return eliminarPagoRecibido(i);
+            }
+        }
+        return false;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -403,6 +526,7 @@ public class UsuarioDelHogar extends Usuario {
                 "\n- Rol: Usuario del Hogar" +
                 "\n- Entregas Registradas: " + Arrays.toString(entregasRegistradas) +
                 "\n- Reportes Creados: " + Arrays.toString(reportesCreados) +
-                "\n- Recordatorios: " + Arrays.toString(recordatorios);
+                "\n- Recordatorios: " + Arrays.toString(recordatorios) +
+                "\n- Pagos Recibidos: " + Arrays.toString(pagosRecibidos);
     }
 }

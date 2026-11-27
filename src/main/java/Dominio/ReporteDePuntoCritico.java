@@ -1,121 +1,183 @@
 package Dominio;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.Objects;
 
 public class ReporteDePuntoCritico {
 
-    private String descripcion;
-    private String estadoRuta;
-    private LocalDateTime fechaReporte;
-    // Relación 1 a 1 (Asociación con un objeto)
-    private LugarDeAcopio lugarDeAcopio;
+    private int idDeReporte;
+    private String sectorReferenciaDeUbicacion;
+    private String descripcionDelProblema;
+    private String fotografiaDeEvidencia;
+    private String estado;
+    private String notaDeResolucion;
+    private Date fechaDeCierre;
 
     //sin parametros
     public ReporteDePuntoCritico() {
-        this("Acumulación de residuos en esquina principal", "Pendiente",
-                LocalDateTime.now(), new LugarDeAcopio());
+        this(1, "Sector Centro Norte, esquina principal", "Acumulación de residuos sólidos",
+                "evidencia_01.jpg", "Pendiente", "Sin resolución", new Date());
     }
 
-    //constructor parametrizado (mantiene firma original usando this)
-    public ReporteDePuntoCritico(String descripcion, String estadoRuta, LocalDateTime fechaReporte) {
-        this(descripcion, estadoRuta, fechaReporte, new LugarDeAcopio());
+    //constructor parametrizado
+    public ReporteDePuntoCritico(int idDeReporte, String sectorReferenciaDeUbicacion,
+                                 String descripcionDelProblema, String fotografiaDeEvidencia) {
+        this(idDeReporte, sectorReferenciaDeUbicacion, descripcionDelProblema,
+                fotografiaDeEvidencia, "Pendiente", "Sin resolución", new Date());
     }
 
-    //Sobrecarga de constructor completo (incluye relación 1 a 1 con LugarDeAcopio)
-    public ReporteDePuntoCritico(String descripcion, String estadoRuta, LocalDateTime fechaReporte,
-                                 LugarDeAcopio lugarDeAcopio) {
-        this.descripcion = "Acumulación de residuos en esquina principal";
-        this.estadoRuta = "Pendiente";
-        this.fechaReporte = LocalDateTime.now();
-        this.lugarDeAcopio = new LugarDeAcopio();
+    public ReporteDePuntoCritico(int idDeReporte, String sectorReferenciaDeUbicacion,
+                                 String descripcionDelProblema, String fotografiaDeEvidencia,
+                                 String estado, String notaDeResolucion, Date fechaDeCierre) {
+        this.idDeReporte = 1;
+        this.sectorReferenciaDeUbicacion = "Sector Centro Norte, esquina principal";
+        this.descripcionDelProblema = "Acumulación de residuos sólidos";
+        this.fotografiaDeEvidencia = "evidencia_01.jpg";
+        this.estado = "Pendiente";
+        this.notaDeResolucion = "Sin resolución";
+        this.fechaDeCierre = new Date();
 
-        setDescripcion(descripcion);
-        setEstadoRuta(estadoRuta);
-        setFechaReporte(fechaReporte);
-        setLugarDeAcopio(lugarDeAcopio);
+        setIdDeReporte(idDeReporte);
+        setSectorReferenciaDeUbicacion(sectorReferenciaDeUbicacion);
+        setDescripcionDelProblema(descripcionDelProblema);
+        setFotografiaDeEvidencia(fotografiaDeEvidencia);
+        setEstado(estado);
+        setNotaDeResolucion(notaDeResolucion);
+        setFechaDeCierre(fechaDeCierre);
     }
 
-    //Constructor copia (sobrecarga con parámetro referencia y this)
     public ReporteDePuntoCritico(ReporteDePuntoCritico otro) {
-        this(otro != null ? otro.descripcion : "Acumulación de residuos en esquina principal",
-                otro != null ? otro.estadoRuta : "Pendiente",
-                otro != null && otro.fechaReporte != null ? otro.fechaReporte : LocalDateTime.now(),
-                otro != null && otro.lugarDeAcopio != null ? new LugarDeAcopio(otro.lugarDeAcopio) : new LugarDeAcopio());
+        this(otro != null ? otro.idDeReporte : 1,
+                otro != null ? otro.sectorReferenciaDeUbicacion : "Sector Centro Norte, esquina principal",
+                otro != null ? otro.descripcionDelProblema : "Acumulación de residuos sólidos",
+                otro != null ? otro.fotografiaDeEvidencia : "evidencia_01.jpg",
+                otro != null ? otro.estado : "Pendiente",
+                otro != null ? otro.notaDeResolucion : "Sin resolución",
+                otro != null && otro.fechaDeCierre != null ? new Date(otro.fechaDeCierre.getTime()) : new Date());
     }
 
     //Get
-    public String getDescripcion() {
-        return descripcion;
+    public int getIdDeReporte() {
+        return idDeReporte;
     }
 
-    public String getEstadoRuta() {
-        return estadoRuta;
+    public String getSectorReferenciaDeUbicacion() {
+        return sectorReferenciaDeUbicacion;
     }
 
-    public LocalDateTime getFechaReporte() {
-        return fechaReporte;
+    public String getDescripcionDelProblema() {
+        return descripcionDelProblema;
     }
 
-    public LugarDeAcopio getLugarDeAcopio() {
-        return lugarDeAcopio;
+    public String getFotografiaDeEvidencia() {
+        return fotografiaDeEvidencia;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public String getNotaDeResolucion() {
+        return notaDeResolucion;
+    }
+
+    public Date getFechaDeCierre() {
+        return fechaDeCierre;
     }
 
     //Set
-    public void setDescripcion(String descripcion) {
-        //Validación interna
-        if (descripcion != null && !descripcion.trim().isEmpty()) {
-            this.descripcion = descripcion;
+    public void setIdDeReporte(int idDeReporte) {
+        if (idDeReporte > 0) {
+            this.idDeReporte = idDeReporte;
         } else {
-            System.out.println("Error: La descripción del reporte no puede estar vacía.");
+            System.out.println("Error: El ID del reporte debe ser mayor a 0.");
         }
     }
 
-    public void setEstadoRuta(String estadoRuta) {
-        if (estadoRuta != null && !estadoRuta.trim().isEmpty()) {
-            this.estadoRuta = estadoRuta;
+    public void setSectorReferenciaDeUbicacion(String sectorReferenciaDeUbicacion) {
+        if (sectorReferenciaDeUbicacion != null && !sectorReferenciaDeUbicacion.trim().isEmpty()) {
+            this.sectorReferenciaDeUbicacion = sectorReferenciaDeUbicacion;
         } else {
-            System.out.println("Error: El estado de la ruta no puede estar vacío.");
+            System.out.println("Error: El sector de referencia no puede estar vacío.");
         }
     }
 
-    public void setFechaReporte(LocalDateTime fechaReporte) {
-        if (fechaReporte != null) {
-            this.fechaReporte = fechaReporte;
+    public void setDescripcionDelProblema(String descripcionDelProblema) {
+        if (descripcionDelProblema != null && !descripcionDelProblema.trim().isEmpty()) {
+            this.descripcionDelProblema = descripcionDelProblema;
         } else {
-            System.out.println("Error: La fecha del reporte no puede ser nula.");
+            System.out.println("Error: La descripción del problema no puede estar vacía.");
         }
     }
 
-    public void setLugarDeAcopio(LugarDeAcopio lugarDeAcopio) {
-        if (lugarDeAcopio != null) {
-            this.lugarDeAcopio = lugarDeAcopio;
+    public void setFotografiaDeEvidencia(String fotografiaDeEvidencia) {
+        if (fotografiaDeEvidencia != null && !fotografiaDeEvidencia.trim().isEmpty()) {
+            this.fotografiaDeEvidencia = fotografiaDeEvidencia;
         } else {
-            System.out.println("Error: El lugar de acopio asociado no puede ser nulo.");
+            System.out.println("Error: La fotografía de evidencia no puede estar vacía.");
+        }
+    }
+
+    public void setEstado(String estado) {
+        if (estado != null && !estado.trim().isEmpty()) {
+            this.estado = estado;
+        } else {
+            System.out.println("Error: El estado del reporte no puede estar vacío.");
+        }
+    }
+
+    public void setNotaDeResolucion(String notaDeResolucion) {
+        if (notaDeResolucion != null && !notaDeResolucion.trim().isEmpty()) {
+            this.notaDeResolucion = notaDeResolucion;
+        } else {
+            System.out.println("Error: La nota de resolución no puede estar vacía.");
+        }
+    }
+
+    public void setFechaDeCierre(Date fechaDeCierre) {
+        if (fechaDeCierre != null) {
+            this.fechaDeCierre = fechaDeCierre;
+        } else {
+            System.out.println("Error: La fecha de cierre no puede ser nula.");
         }
     }
 
     //Métodos de negocio
-    public boolean actualizarReporte(String descripcion, String estadoRuta) {
-        if (descripcion == null || descripcion.trim().isEmpty()
-                || estadoRuta == null || estadoRuta.trim().isEmpty()) {
+    public boolean actualizarReporte(String descripcionDelProblema, String estado, String notaDeResolucion) {
+        if (descripcionDelProblema == null || descripcionDelProblema.trim().isEmpty()
+                || estado == null || estado.trim().isEmpty()
+                || notaDeResolucion == null || notaDeResolucion.trim().isEmpty()) {
             return false;
         }
-        setDescripcion(descripcion);
-        setEstadoRuta(estadoRuta);
+        setDescripcionDelProblema(descripcionDelProblema);
+        setEstado(estado);
+        setNotaDeResolucion(notaDeResolucion);
         return true;
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean actualizarReporte(ReporteDePuntoCritico nuevoReporte) {
         if (nuevoReporte == null) {
             return false;
         }
-        setDescripcion(nuevoReporte.getDescripcion());
-        setEstadoRuta(nuevoReporte.getEstadoRuta());
-        setFechaReporte(nuevoReporte.getFechaReporte());
-        setLugarDeAcopio(nuevoReporte.getLugarDeAcopio());
+        setSectorReferenciaDeUbicacion(nuevoReporte.getSectorReferenciaDeUbicacion());
+        setDescripcionDelProblema(nuevoReporte.getDescripcionDelProblema());
+        setFotografiaDeEvidencia(nuevoReporte.getFotografiaDeEvidencia());
+        setEstado(nuevoReporte.getEstado());
+        setNotaDeResolucion(nuevoReporte.getNotaDeResolucion());
+        setFechaDeCierre(nuevoReporte.getFechaDeCierre());
         return true;
+    }
+
+    public boolean tieneMismoEstado(String estado) {
+        return this.estado != null && estado != null
+                && this.estado.equalsIgnoreCase(estado.trim());
+    }
+
+    public boolean tieneMismoEstado(ReporteDePuntoCritico otroReporte) {
+        if (otroReporte == null) {
+            return false;
+        }
+        return tieneMismoEstado(otroReporte.getEstado());
     }
 
     @Override
@@ -127,22 +189,23 @@ public class ReporteDePuntoCritico {
             return false;
         }
         ReporteDePuntoCritico otro = (ReporteDePuntoCritico) obj;
-        return Objects.equals(this.descripcion, otro.descripcion)
-                && Objects.equals(this.fechaReporte, otro.fechaReporte);
+        return this.idDeReporte == otro.idDeReporte;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(descripcion, fechaReporte);
+        return Objects.hash(idDeReporte);
     }
 
     @Override
     public String toString() {
         return "Datos del Reporte de Punto Crítico: " +
-                "\n- Descripción: " + descripcion +
-                "\n- Estado de Ruta: " + estadoRuta +
-                "\n- Fecha de Reporte: " + fechaReporte +
-                "\n- Lugar de Acopio Asociado: " + lugarDeAcopio.getNombrePunto() +
-                " (" + lugarDeAcopio.getUbicacionGPS() + ")";
+                "\n- ID de Reporte: " + idDeReporte +
+                "\n- Sector / Referencia de Ubicación: " + sectorReferenciaDeUbicacion +
+                "\n- Descripción del Problema: " + descripcionDelProblema +
+                "\n- Fotografía de Evidencia: " + fotografiaDeEvidencia +
+                "\n- Estado: " + estado +
+                "\n- Nota de Resolución: " + notaDeResolucion +
+                "\n- Fecha de Cierre: " + fechaDeCierre;
     }
 }

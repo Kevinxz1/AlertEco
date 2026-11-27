@@ -4,105 +4,156 @@ import java.util.Objects;
 
 public class LugarDeAcopio {
 
-    private String ubicacionGPS;
-    private String nombrePunto;
-    private String estadoContenedor;
+    private int idDelLugar;
+    private String nombreDelCentroDeAcopio;
+    private String direccionSector;
+    private String horarioDeAtencion;
+    private String materialesAceptados;
+    private String estado;
 
     //sin parametros
     public LugarDeAcopio() {
-        this("-0.180653, -78.467834", "Punto Eco Norte", "Disponible");
+        this(1, "Punto Eco Norte", "Av. Amazonas y Naciones Unidas",
+                "Lunes a Sábado 08:00 - 17:00", "Plástico, Vidrio, Papel", "Disponible");
     }
 
     //constructor parametrizado
-    public LugarDeAcopio(String ubicacionGPS, String nombrePunto, String estadoContenedor) {
-        this.ubicacionGPS = "-0.180653, -78.467834";
-        this.nombrePunto = "Punto Eco Norte";
-        this.estadoContenedor = "Disponible";
+    public LugarDeAcopio(int idDelLugar, String nombreDelCentroDeAcopio, String direccionSector,
+                         String horarioDeAtencion, String materialesAceptados, String estado) {
+        this.idDelLugar = 1;
+        this.nombreDelCentroDeAcopio = "Punto Eco Norte";
+        this.direccionSector = "Av. Amazonas y Naciones Unidas";
+        this.horarioDeAtencion = "Lunes a Sábado 08:00 - 17:00";
+        this.materialesAceptados = "Plástico, Vidrio, Papel";
+        this.estado = "Disponible";
 
-        setUbicacionGPS(ubicacionGPS);
-        setNombrePunto(nombrePunto);
-        setEstadoContenedor(estadoContenedor);
+        setIdDelLugar(idDelLugar);
+        setNombreDelCentroDeAcopio(nombreDelCentroDeAcopio);
+        setDireccionSector(direccionSector);
+        setHorarioDeAtencion(horarioDeAtencion);
+        setMaterialesAceptados(materialesAceptados);
+        setEstado(estado);
     }
 
-    //Constructor copia (sobrecarga con parámetro referencia y this)
     public LugarDeAcopio(LugarDeAcopio otro) {
-        this(otro != null ? otro.ubicacionGPS : "-0.180653, -78.467834",
-                otro != null ? otro.nombrePunto : "Punto Eco Norte",
-                otro != null ? otro.estadoContenedor : "Disponible");
+        this(otro != null ? otro.idDelLugar : 1,
+                otro != null ? otro.nombreDelCentroDeAcopio : "Punto Eco Norte",
+                otro != null ? otro.direccionSector : "Av. Amazonas y Naciones Unidas",
+                otro != null ? otro.horarioDeAtencion : "Lunes a Sábado 08:00 - 17:00",
+                otro != null ? otro.materialesAceptados : "Plástico, Vidrio, Papel",
+                otro != null ? otro.estado : "Disponible");
     }
 
     //Get
-    public String getUbicacionGPS() {
-        return ubicacionGPS;
+    public int getIdDelLugar() {
+        return idDelLugar;
     }
 
-    public String getNombrePunto() {
-        return nombrePunto;
+    public String getNombreDelCentroDeAcopio() {
+        return nombreDelCentroDeAcopio;
     }
 
-    public String getEstadoContenedor() {
-        return estadoContenedor;
+    public String getDireccionSector() {
+        return direccionSector;
+    }
+
+    public String getHorarioDeAtencion() {
+        return horarioDeAtencion;
+    }
+
+    public String getMaterialesAceptados() {
+        return materialesAceptados;
+    }
+
+    public String getEstado() {
+        return estado;
     }
 
     //Set
-    public void setUbicacionGPS(String ubicacionGPS) {
-        if (ubicacionGPS != null && !ubicacionGPS.trim().isEmpty()) {
-            this.ubicacionGPS = ubicacionGPS;
+    public void setIdDelLugar(int idDelLugar) {
+        if (idDelLugar > 0) {
+            this.idDelLugar = idDelLugar;
         } else {
-            System.out.println("Error: La ubicación GPS no puede estar vacía.");
+            System.out.println("Error: El ID del lugar debe ser mayor a 0.");
         }
     }
 
-    public void setNombrePunto(String nombrePunto) {
-        if (nombrePunto != null && !nombrePunto.trim().isEmpty()) {
-            this.nombrePunto = nombrePunto;
+    public void setNombreDelCentroDeAcopio(String nombreDelCentroDeAcopio) {
+        if (nombreDelCentroDeAcopio != null && !nombreDelCentroDeAcopio.trim().isEmpty()) {
+            this.nombreDelCentroDeAcopio = nombreDelCentroDeAcopio;
         } else {
-            System.out.println("Error: El nombre del punto no puede estar vacío.");
+            System.out.println("Error: El nombre del centro de acopio no puede estar vacío.");
         }
     }
 
-    public void setEstadoContenedor(String estadoContenedor) {
-        //Validación interna
-        if (estadoContenedor != null && !estadoContenedor.trim().isEmpty()) {
-            this.estadoContenedor = estadoContenedor;
+    public void setDireccionSector(String direccionSector) {
+        if (direccionSector != null && !direccionSector.trim().isEmpty()) {
+            this.direccionSector = direccionSector;
         } else {
-            System.out.println("Error: El estado del contenedor no puede estar vacío.");
+            System.out.println("Error: La dirección o sector no puede estar vacía.");
+        }
+    }
+
+    public void setHorarioDeAtencion(String horarioDeAtencion) {
+        if (horarioDeAtencion != null && !horarioDeAtencion.trim().isEmpty()) {
+            this.horarioDeAtencion = horarioDeAtencion;
+        } else {
+            System.out.println("Error: El horario de atención no puede estar vacío.");
+        }
+    }
+
+    public void setMaterialesAceptados(String materialesAceptados) {
+        if (materialesAceptados != null && !materialesAceptados.trim().isEmpty()) {
+            this.materialesAceptados = materialesAceptados;
+        } else {
+            System.out.println("Error: Los materiales aceptados no pueden estar vacíos.");
+        }
+    }
+
+    public void setEstado(String estado) {
+        if (estado != null && !estado.trim().isEmpty()) {
+            this.estado = estado;
+        } else {
+            System.out.println("Error: El estado del lugar de acopio no puede estar vacío.");
         }
     }
 
     //Métodos de negocio
-    public boolean actualizarLugar(String ubicacionGPS, String nombrePunto, String estadoContenedor) {
-        if (ubicacionGPS == null || ubicacionGPS.trim().isEmpty()
-                || nombrePunto == null || nombrePunto.trim().isEmpty()
-                || estadoContenedor == null || estadoContenedor.trim().isEmpty()) {
+    public boolean actualizarLugar(String nombreDelCentroDeAcopio, String direccionSector,
+                                   String horarioDeAtencion, String materialesAceptados, String estado) {
+        if (nombreDelCentroDeAcopio == null || nombreDelCentroDeAcopio.trim().isEmpty()
+                || direccionSector == null || direccionSector.trim().isEmpty()
+                || horarioDeAtencion == null || horarioDeAtencion.trim().isEmpty()
+                || materialesAceptados == null || materialesAceptados.trim().isEmpty()
+                || estado == null || estado.trim().isEmpty()) {
             return false;
         }
-        setUbicacionGPS(ubicacionGPS);
-        setNombrePunto(nombrePunto);
-        setEstadoContenedor(estadoContenedor);
+        setNombreDelCentroDeAcopio(nombreDelCentroDeAcopio);
+        setDireccionSector(direccionSector);
+        setHorarioDeAtencion(horarioDeAtencion);
+        setMaterialesAceptados(materialesAceptados);
+        setEstado(estado);
         return true;
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean actualizarLugar(LugarDeAcopio nuevoLugar) {
         if (nuevoLugar == null) {
             return false;
         }
-        return actualizarLugar(nuevoLugar.getUbicacionGPS(), nuevoLugar.getNombrePunto(),
-                nuevoLugar.getEstadoContenedor());
+        return actualizarLugar(nuevoLugar.getNombreDelCentroDeAcopio(), nuevoLugar.getDireccionSector(),
+                nuevoLugar.getHorarioDeAtencion(), nuevoLugar.getMaterialesAceptados(), nuevoLugar.getEstado());
     }
 
     public boolean tieneMismoEstado(String estado) {
-        return this.estadoContenedor != null && estado != null
-                && this.estadoContenedor.equalsIgnoreCase(estado.trim());
+        return this.estado != null && estado != null
+                && this.estado.equalsIgnoreCase(estado.trim());
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean tieneMismoEstado(LugarDeAcopio otroLugar) {
         if (otroLugar == null) {
             return false;
         }
-        return tieneMismoEstado(otroLugar.getEstadoContenedor());
+        return tieneMismoEstado(otroLugar.getEstado());
     }
 
     @Override
@@ -114,20 +165,22 @@ public class LugarDeAcopio {
             return false;
         }
         LugarDeAcopio otro = (LugarDeAcopio) obj;
-        return Objects.equals(this.ubicacionGPS, otro.ubicacionGPS)
-                && Objects.equals(this.nombrePunto, otro.nombrePunto);
+        return this.idDelLugar == otro.idDelLugar;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(ubicacionGPS, nombrePunto);
+        return Objects.hash(idDelLugar);
     }
 
     @Override
     public String toString() {
         return "Datos del Lugar de Acopio: " +
-                "\n- Nombre del Punto: " + nombrePunto +
-                "\n- Ubicación GPS: " + ubicacionGPS +
-                "\n- Estado del Contenedor: " + estadoContenedor;
+                "\n- ID del Lugar: " + idDelLugar +
+                "\n- Nombre del Centro de Acopio: " + nombreDelCentroDeAcopio +
+                "\n- Dirección / Sector: " + direccionSector +
+                "\n- Horario de Atención: " + horarioDeAtencion +
+                "\n- Materiales Aceptados: " + materialesAceptados +
+                "\n- Estado: " + estado;
     }
 }

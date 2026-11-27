@@ -11,28 +11,37 @@ public class EntregaDeReciclaje {
     private Date fechaDeEntrega;
     private String estado;
     private String observaciones;
+    private LugarDeAcopio lugarDeAcopio;
+    private PagoDeReciclaje pagoDeReciclaje;
 
     //sin parametros
     public EntregaDeReciclaje() {
-        this(1, "Plástico", 1.5, new Date(), "Pendiente", "Sin observaciones");
+        this(1, "Plástico", 1.5, new Date(), "Pendiente", "Sin observaciones",
+                new LugarDeAcopio(), new PagoDeReciclaje());
     }
 
     //constructor parametrizado
-    public EntregaDeReciclaje(int idEntrega, String tipoDeMaterial, double pesoOCantidadAproximada,
-                              Date fechaDeEntrega, String observaciones) {
-        this(idEntrega, tipoDeMaterial, pesoOCantidadAproximada, fechaDeEntrega, "Pendiente", observaciones);
+    public EntregaDeReciclaje(int idEntrega, String tipoDeMaterial, double pesoOCantidadAproximada, Date fechaDeEntrega, String observaciones) {
+        this(idEntrega, tipoDeMaterial, pesoOCantidadAproximada, fechaDeEntrega, "Pendiente", observaciones, new LugarDeAcopio(), new PagoDeReciclaje());
     }
 
-    //Sobrecarga de constructor completo (incluye estado)
     public EntregaDeReciclaje(int idEntrega, String tipoDeMaterial, double pesoOCantidadAproximada,
                               Date fechaDeEntrega, String estado, String observaciones) {
-        // Valores seguros por defecto en caso de recibir algún dato inválido
+        this(idEntrega, tipoDeMaterial, pesoOCantidadAproximada, fechaDeEntrega,
+                estado, observaciones, new LugarDeAcopio(), new PagoDeReciclaje());
+    }
+
+    public EntregaDeReciclaje(int idEntrega, String tipoDeMaterial, double pesoOCantidadAproximada,
+                              Date fechaDeEntrega, String estado, String observaciones,
+                              LugarDeAcopio lugarDeAcopio, PagoDeReciclaje pagoDeReciclaje) {
         this.idEntrega = 1;
         this.tipoDeMaterial = "Plástico";
         this.pesoOCantidadAproximada = 1.5;
         this.fechaDeEntrega = new Date();
         this.estado = "Pendiente";
         this.observaciones = "Sin observaciones";
+        this.lugarDeAcopio = new LugarDeAcopio();
+        this.pagoDeReciclaje = new PagoDeReciclaje();
 
         setIdEntrega(idEntrega);
         setTipoDeMaterial(tipoDeMaterial);
@@ -40,16 +49,19 @@ public class EntregaDeReciclaje {
         setFechaDeEntrega(fechaDeEntrega);
         setEstado(estado);
         setObservaciones(observaciones);
+        setLugarDeAcopio(lugarDeAcopio);
+        setPagoDeReciclaje(pagoDeReciclaje);
     }
 
-    //Constructor copia (sobrecarga con parámetro referencia y this)
     public EntregaDeReciclaje(EntregaDeReciclaje otra) {
         this(otra != null ? otra.idEntrega : 1,
                 otra != null ? otra.tipoDeMaterial : "Plástico",
                 otra != null ? otra.pesoOCantidadAproximada : 1.5,
                 otra != null && otra.fechaDeEntrega != null ? new Date(otra.fechaDeEntrega.getTime()) : new Date(),
                 otra != null ? otra.estado : "Pendiente",
-                otra != null ? otra.observaciones : "Sin observaciones");
+                otra != null ? otra.observaciones : "Sin observaciones",
+                otra != null && otra.lugarDeAcopio != null ? new LugarDeAcopio(otra.lugarDeAcopio) : new LugarDeAcopio(),
+                otra != null && otra.pagoDeReciclaje != null ? new PagoDeReciclaje(otra.pagoDeReciclaje) : new PagoDeReciclaje());
     }
 
     //Get
@@ -77,6 +89,14 @@ public class EntregaDeReciclaje {
         return observaciones;
     }
 
+    public LugarDeAcopio getLugarDeAcopio() {
+        return lugarDeAcopio;
+    }
+
+    public PagoDeReciclaje getPagoDeReciclaje() {
+        return pagoDeReciclaje;
+    }
+
     //Set
     public void setIdEntrega(int idEntrega) {
         if (idEntrega > 0) {
@@ -95,7 +115,6 @@ public class EntregaDeReciclaje {
     }
 
     public void setPesoOCantidadAproximada(double pesoOCantidadAproximada) {
-        //Validación interna
         if (pesoOCantidadAproximada > 0) {
             this.pesoOCantidadAproximada = pesoOCantidadAproximada;
         } else {
@@ -127,6 +146,22 @@ public class EntregaDeReciclaje {
         }
     }
 
+    public void setLugarDeAcopio(LugarDeAcopio lugarDeAcopio) {
+        if (lugarDeAcopio != null) {
+            this.lugarDeAcopio = lugarDeAcopio;
+        } else {
+            System.out.println("Error: El lugar de acopio asociado no puede ser nulo.");
+        }
+    }
+
+    public void setPagoDeReciclaje(PagoDeReciclaje pagoDeReciclaje) {
+        if (pagoDeReciclaje != null) {
+            this.pagoDeReciclaje = pagoDeReciclaje;
+        } else {
+            System.out.println("Error: El pago de reciclaje asociado no puede ser nulo.");
+        }
+    }
+
     //Métodos de negocio
     public boolean actualizarEntrega(String tipoDeMaterial, double pesoOCantidadAproximada, String observaciones) {
         if (tipoDeMaterial == null || tipoDeMaterial.trim().isEmpty() || pesoOCantidadAproximada <= 0) {
@@ -138,7 +173,6 @@ public class EntregaDeReciclaje {
         return true;
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean actualizarEntrega(EntregaDeReciclaje nuevaEntrega) {
         if (nuevaEntrega == null) {
             return false;
@@ -148,6 +182,8 @@ public class EntregaDeReciclaje {
         setFechaDeEntrega(nuevaEntrega.getFechaDeEntrega());
         setEstado(nuevaEntrega.getEstado());
         setObservaciones(nuevaEntrega.getObservaciones());
+        setLugarDeAcopio(nuevaEntrega.getLugarDeAcopio());
+        setPagoDeReciclaje(nuevaEntrega.getPagoDeReciclaje());
         return true;
     }
 
@@ -156,7 +192,6 @@ public class EntregaDeReciclaje {
                 && this.tipoDeMaterial.equalsIgnoreCase(tipoDeMaterial.trim());
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean tieneMismoMaterial(EntregaDeReciclaje otraEntrega) {
         if (otraEntrega == null) {
             return false;
@@ -189,6 +224,10 @@ public class EntregaDeReciclaje {
                 "\n- Peso / Cantidad Aproximada: " + pesoOCantidadAproximada +
                 "\n- Fecha de Entrega: " + fechaDeEntrega +
                 "\n- Estado: " + estado +
-                "\n- Observaciones: " + observaciones;
+                "\n- Observaciones: " + observaciones +
+                "\n- Lugar de Acopio: " + lugarDeAcopio.getNombreDelCentroDeAcopio() +
+                " (" + lugarDeAcopio.getDireccionSector() + ")" +
+                "\n- Pago Asociado: $" + pagoDeReciclaje.getMontoDePago() +
+                " (" + pagoDeReciclaje.getEstadoDePago() + ")";
     }
 }

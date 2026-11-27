@@ -5,57 +5,48 @@ import java.util.Objects;
 
 public class Recordatorio {
 
-    private int numero;
-    private String tituloRecordatorio;
-    private String categoria;
-    private LocalDateTime fechaHora;
+    private int idDeRecordatorio;
+    private String tituloActividad;
+    private LocalDateTime fechaYHora;
     private String frecuencia;
 
     //sin parametros
     public Recordatorio() {
-        this(1, "Sacar residuos reciclables", "Reciclaje", LocalDateTime.now(), "Semanal");
+        this(1, "Sacar residuos reciclables", LocalDateTime.now(), "Semanal");
     }
 
     //constructor parametrizado
-    public Recordatorio(int numero, String tituloRecordatorio, String categoria,
-                        LocalDateTime fechaHora, String frecuencia) {
-        this.numero = 1;
-        this.tituloRecordatorio = "Sacar residuos reciclables";
-        this.categoria = "Reciclaje";
-        this.fechaHora = LocalDateTime.now();
+    public Recordatorio(int idDeRecordatorio, String tituloActividad,
+                        LocalDateTime fechaYHora, String frecuencia) {
+        this.idDeRecordatorio = 1;
+        this.tituloActividad = "Sacar residuos reciclables";
+        this.fechaYHora = LocalDateTime.now();
         this.frecuencia = "Semanal";
 
-        setNumero(numero);
-        setTituloRecordatorio(tituloRecordatorio);
-        setCategoria(categoria);
-        setFechaHora(fechaHora);
+        setIdDeRecordatorio(idDeRecordatorio);
+        setTituloActividad(tituloActividad);
+        setFechaYHora(fechaYHora);
         setFrecuencia(frecuencia);
     }
 
-    //Constructor copia (sobrecarga con parámetro referencia y this)
     public Recordatorio(Recordatorio otro) {
-        this(otro != null ? otro.numero : 1,
-                otro != null ? otro.tituloRecordatorio : "Sacar residuos reciclables",
-                otro != null ? otro.categoria : "Reciclaje",
-                otro != null && otro.fechaHora != null ? otro.fechaHora : LocalDateTime.now(),
+        this(otro != null ? otro.idDeRecordatorio : 1,
+                otro != null ? otro.tituloActividad : "Sacar residuos reciclables",
+                otro != null && otro.fechaYHora != null ? otro.fechaYHora : LocalDateTime.now(),
                 otro != null ? otro.frecuencia : "Semanal");
     }
 
     //Get
-    public int getNumero() {
-        return numero;
+    public int getIdDeRecordatorio() {
+        return idDeRecordatorio;
     }
 
-    public String getTituloRecordatorio() {
-        return tituloRecordatorio;
+    public String getTituloActividad() {
+        return tituloActividad;
     }
 
-    public String getCategoria() {
-        return categoria;
-    }
-
-    public LocalDateTime getFechaHora() {
-        return fechaHora;
+    public LocalDateTime getFechaYHora() {
+        return fechaYHora;
     }
 
     public String getFrecuencia() {
@@ -63,34 +54,25 @@ public class Recordatorio {
     }
 
     //Set
-    public void setNumero(int numero) {
-        //Validación interna
-        if (numero > 0) {
-            this.numero = numero;
+    public void setIdDeRecordatorio(int idDeRecordatorio) {
+        if (idDeRecordatorio > 0) {
+            this.idDeRecordatorio = idDeRecordatorio;
         } else {
-            System.out.println("Error: El número de recordatorio debe ser mayor a 0.");
+            System.out.println("Error: El ID del recordatorio debe ser mayor a 0.");
         }
     }
 
-    public void setTituloRecordatorio(String tituloRecordatorio) {
-        if (tituloRecordatorio != null && !tituloRecordatorio.trim().isEmpty()) {
-            this.tituloRecordatorio = tituloRecordatorio;
+    public void setTituloActividad(String tituloActividad) {
+        if (tituloActividad != null && !tituloActividad.trim().isEmpty()) {
+            this.tituloActividad = tituloActividad;
         } else {
-            System.out.println("Error: El título del recordatorio no puede estar vacío.");
+            System.out.println("Error: El título de la actividad no puede estar vacío.");
         }
     }
 
-    public void setCategoria(String categoria) {
-        if (categoria != null && !categoria.trim().isEmpty()) {
-            this.categoria = categoria;
-        } else {
-            System.out.println("Error: La categoría no puede estar vacía.");
-        }
-    }
-
-    public void setFechaHora(LocalDateTime fechaHora) {
-        if (fechaHora != null) {
-            this.fechaHora = fechaHora;
+    public void setFechaYHora(LocalDateTime fechaYHora) {
+        if (fechaYHora != null) {
+            this.fechaYHora = fechaYHora;
         } else {
             System.out.println("Error: La fecha y hora no pueden ser nulas.");
         }
@@ -105,26 +87,22 @@ public class Recordatorio {
     }
 
     //Métodos de negocio
-    public boolean actualizarRecordatorio(String tituloRecordatorio, String categoria, String frecuencia) {
-        if (tituloRecordatorio == null || tituloRecordatorio.trim().isEmpty()
-                || categoria == null || categoria.trim().isEmpty()
+    public boolean actualizarRecordatorio(String tituloActividad, String frecuencia) {
+        if (tituloActividad == null || tituloActividad.trim().isEmpty()
                 || frecuencia == null || frecuencia.trim().isEmpty()) {
             return false;
         }
-        setTituloRecordatorio(tituloRecordatorio);
-        setCategoria(categoria);
+        setTituloActividad(tituloActividad);
         setFrecuencia(frecuencia);
         return true;
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean actualizarRecordatorio(Recordatorio nuevoRecordatorio) {
         if (nuevoRecordatorio == null) {
             return false;
         }
-        setTituloRecordatorio(nuevoRecordatorio.getTituloRecordatorio());
-        setCategoria(nuevoRecordatorio.getCategoria());
-        setFechaHora(nuevoRecordatorio.getFechaHora());
+        setTituloActividad(nuevoRecordatorio.getTituloActividad());
+        setFechaYHora(nuevoRecordatorio.getFechaYHora());
         setFrecuencia(nuevoRecordatorio.getFrecuencia());
         return true;
     }
@@ -134,7 +112,6 @@ public class Recordatorio {
                 && this.frecuencia.equalsIgnoreCase(frecuencia.trim());
     }
 
-    //Sobrecarga con parámetro referencia de objeto
     public boolean tieneMismaFrecuencia(Recordatorio otroRecordatorio) {
         if (otroRecordatorio == null) {
             return false;
@@ -151,21 +128,20 @@ public class Recordatorio {
             return false;
         }
         Recordatorio otro = (Recordatorio) obj;
-        return this.numero == otro.numero;
+        return this.idDeRecordatorio == otro.idDeRecordatorio;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(numero);
+        return Objects.hash(idDeRecordatorio);
     }
 
     @Override
     public String toString() {
         return "Datos del Recordatorio: " +
-                "\n- Número: " + numero +
-                "\n- Título: " + tituloRecordatorio +
-                "\n- Categoría: " + categoria +
-                "\n- Fecha y Hora: " + fechaHora +
+                "\n- ID Recordatorio: " + idDeRecordatorio +
+                "\n- Título Actividad: " + tituloActividad +
+                "\n- Fecha y Hora: " + fechaYHora +
                 "\n- Frecuencia: " + frecuencia;
     }
 }

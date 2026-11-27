@@ -4,24 +4,23 @@ import Dominio.Recordatorio;
 import java.time.LocalDateTime;
 
 public class TestRecordatorio {
+
     public void probarRecordatorio() {
         Recordatorio recordatorio = new Recordatorio(
                 1,
-                "Recoleccion de Plasticos",
-                "Plástico",
+                "Recolección de Plásticos",
                 LocalDateTime.of(2026, 11, 20, 8, 30),
                 "Semanal"
         );
 
-        System.out.println("teest recordatorio");
-        System.out.println("Número: " + recordatorio.getNumero());
-        System.out.println("Título: " + recordatorio.getTituloRecordatorio());
-        System.out.println("Categoría: " + recordatorio.getCategoria());
-        System.out.println("Fecha y hora: " + recordatorio.getFechaHora());
+        System.out.println("TEST RECORDATORIO");
+        System.out.println("ID Recordatorio: " + recordatorio.getIdDeRecordatorio());
+        System.out.println("Título actividad: " + recordatorio.getTituloActividad());
+        System.out.println("Fecha y hora: " + recordatorio.getFechaYHora());
         System.out.println("Frecuencia: " + recordatorio.getFrecuencia());
 
         recordatorio.setFrecuencia("Quincenal");
-        System.out.println("\nRecordatorio actualizado:\n" + recordatorio.toString());
+        System.out.println("\nRecordatorio actualizado:\n" + recordatorio);
         System.out.println("-------------------------");
     }
 }

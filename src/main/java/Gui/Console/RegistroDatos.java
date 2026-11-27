@@ -1,63 +1,113 @@
 package Gui.Console;
 
+import Dominio.Usuario;
 import Dominio.UsuarioDelHogar;
 import Util.Validador;
+
 import java.util.Scanner;
 
 public class RegistroDatos {
+
     private Scanner scanner;
     private Validador validador;
 
-    public RegistroDatos(Scanner scanner) {
+    public RegistroDatos(Scanner scanner, Validador validador) {
         this.scanner = scanner;
-        this.validador = new Validador();
+        this.validador = validador;
     }
 
-    public void registrarUsuarioHogar() {
+    public UsuarioDelHogar registrarUsuarioHogar(int idAsignado, UsuarioDelHogar[] existentes,
+                                                 String correoAdmin, String correoRecolector) {
         System.out.println("------------------------------------");
         System.out.println("REGISTRO DEL NUEVO USUARIO DEL HOGAR");
         System.out.println("------------------------------------");
 
-        String nombreCompleto = "";
-        String correo = "";
-        String telefono = "";
-        String sector = "";
-        String contrasenia = "";
-
-        boolean nombreValido = false;
+        String nombreCompleto;
         do {
-            System.out.println("Ingrese sus Nombres y Apellidos (Ej: Kevin Galeas): ");
-            nombreCompleto = scanner.nextLine();
-            nombreValido = validador.validarNombre(nombreCompleto);
-        } while (!nombreValido);
+            System.out.print("Nombres y Apellidos (Ej: Kevin Galeas): ");
+            nombreCompleto = scanner.nextLine().trim();
+        } while (!validador.validarNombre(nombreCompleto));
 
-        boolean correoValido = false;
+        String correo;
+        boolean correoDisponible;
         do {
-            System.out.println("Ingrese su correo electronico: ");
-            correo = scanner.nextLine();
-            correoValido = validador.validarCorreo(correo);
-        } while (!correoValido);
+            System.out.print("Correo electrónico: ");
+            correo = scanner.nextLine().trim();
+            correoDisponible = validador.validarCorreo(correo);
+            if (correoDisponible && existeCorreo(correo, existentes, correoAdmin, correoRecolector)) {
+                System.out.println("Error: Ese correo ya se encuentra registrado.");
+                correoDisponible = false;
+            }
+        } while (!correoDisponible);
 
-        boolean telefonoValido = false;
+        String telefono;
         do {
-            System.out.println("Ingrese su telefono de contacto: ");
-            telefono = scanner.nextLine();
-            telefonoValido = validador.validarSoloNumeros(telefono);
-        } while (!telefonoValido);
+            System.out.print("Teléfono de contacto: ");
+            telefono = scanner.nextLine().trim();
+        } while (!validador.validarSoloNumeros(telefono));
 
-        System.out.println("Ingrese su sector o direccion: ");
-        sector = scanner.nextLine();
-
-        boolean contraValida = false;
+        String sector;
         do {
-            System.out.println("Ingrese una contrasena (de 8 a 16 caracteres): ");
+            System.out.print("Sector o dirección: ");
+            sector = scanner.nextLine().trim();
+        } while (!validador.validarTextoNoVacio(sector, "Sector o dirección"));
+
+        String contrasenia;
+        do {
+            System.out.print("Contraseña (8 a 16 caracteres): ");
             contrasenia = scanner.nextLine();
-            contraValida = validador.validarContrasenia(contrasenia);
-        } while (!contraValida);
+        } while (!validador.validarContrasenia(contrasenia));
 
-        UsuarioDelHogar nuevoUsuario = new UsuarioDelHogar(0, nombreCompleto, correo, telefono, sector, contrasenia, "Activo");
+        UsuarioDelHogar nuevoUsuario = new UsuarioDelHogar(
+                idAsignado, nombreCompleto, correo, telefono, sector, contrasenia, "Activo"
+        );
 
-        System.out.println("Registro completado con exito :)");
-        System.out.println("Bienvenido, " + nuevoUsuario.getNombresYApellidos() + ". Su cuenta (" + nuevoUsuario.getCorreoElectronico() + ") se ha creado con exito.");
+        System.out.println("Registro completado con éxito. Bienvenido/a, " + nuevoUsuario.getNombresYApellidos() + ".");
+        return nuevoUsuario;
+    }
+
+    public void actualizarCuenta(Usuario usuario) {
+        if (usuario == null) {
+            return;
+        }
+        System.out.println(" ACTUALIZAR DATOS DE LA CUENTA");
+
+        String telefono;
+        do {
+            System.out.print("Nuevo teléfono de contacto: ");
+            telefono = scanner.nextLine().trim();
+        } while (!validador.validarSoloNumeros(telefono));
+
+        String sector;
+        do {
+            System.out.print("Nuevo sector o dirección: ");
+            sector = scanner.nextLine().trim();
+        } while (!validador.validarTextoNoVacio(sector, "Sector o dirección"));
+
+        String contrasenia;
+        do {
+            System.out.print("Nueva contraseña (8 a 16 caracteres): ");
+            contrasenia = scanner.nextLine();
+        } while (!validador.validarContrasenia(contrasenia));
+
+        usuario.setTelefonoDeContacto(telefono);
+        usuario.setSectorDireccion(sector);
+        usuario.setContrasena(contrasenia);
+        System.out.println("Datos de cuenta actualizados correctamente.");
+    }
+
+    private boolean existeCorreo(String correo, UsuarioDelHogar[] existentes,
+                                 String correoAdmin, String correoRecolector) {
+        if (correo.equalsIgnoreCase(correoAdmin) || correo.equalsIgnoreCase(correoRecolector)) {
+            return true;
+        }
+        if (existentes != null) {
+            for (UsuarioDelHogar u : existentes) {
+                if (u != null && u.getCorreoElectronico().equalsIgnoreCase(correo)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

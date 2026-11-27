@@ -1,84 +1,122 @@
 package Util;
 
-import java.util.regex.Matcher;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
 public class Validador {
 
-    //1ero. VALIDACION DE USUARIO, solo letras, numeros, y guiones :)
-    public boolean validarUsuario(String usuario){
-        String regex = "^[a-zA-Z0-9-_]+$";
+    private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(usuario);
-
-        if(matcher.matches()){
+    public boolean validarUsuario(String usuario) {
+        if (usuario != null && Pattern.matches("^[a-zA-Z0-9-_]+$", usuario.trim())) {
             return true;
-        }else{
-            System.out.println("[Error!, El usuario que intentas crear no puede contener caracteres especiales ni espacios, elíge otro.");
-            return false;
         }
-
+        System.out.println("Error: El usuario solo puede contener letras, números y guiones (sin espacios).");
+        return false;
     }
 
-    //2do. Validacion del "Nombre y Apellido"
-    public boolean validarNombre(String nombre){
-        String regex = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+$";
-
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(nombre);
-
-        if(matcher.matches()){
+    public boolean validarNombre(String nombre) {
+        String regex = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3}$";
+        if (nombre != null && Pattern.matches(regex, nombre.trim())) {
             return true;
-        }else {
-            System.out.println("Error!, Ambos deben empezar con mayuscula y separados por un espacio (Ejm. Kevin Galeas");
-            return false;
         }
+        System.out.println("Error: Ingrese entre 2 y 4 palabras iniciando con mayúscula (Ej: Kevin Galeas).");
+        return false;
     }
 
-    //3ro. VALIDAR CORReo
-    public boolean validarCorreo (String correo){
+    public boolean validarCorreo(String correo) {
         String regex = "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
-
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(correo);
-
-        if (matcher.matches()) {
+        if (correo != null && Pattern.matches(regex, correo.trim())) {
             return true;
-        } else {
-            System.out.println("Erroor!, El correo debe tener un formato válido (Ej: usuario@gmail.com o usuario@uce.edu.ec).");
-            return false;
         }
+        System.out.println("Error: El correo debe tener un formato válido (Ej: usuario@gmail.com).");
+        return false;
     }
 
-    //4to. Validar contraseña
-    public boolean validarContrasenia(String contrasenia){
-        String regex ="^.{8,16}$";
-
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(contrasenia);
-
-        if(matcher.matches()){
+    public boolean validarContrasenia(String contrasenia) {
+        if (contrasenia != null && Pattern.matches("^.{8,16}$", contrasenia)) {
             return true;
-        }else{
-            System.out.println("Error!!!!, la contraseña no tiene de 8 a 16 caracteres");
-            return false;
         }
+        System.out.println("Error: La contraseña debe tener entre 8 y 16 caracteres.");
+        return false;
     }
 
-    //5to Valdacion de numeros
     public boolean validarSoloNumeros(String numero) {
-        String regex = "^[0-9]+$";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(numero);
-
-        if (matcher.matches()) {
+        if (numero != null && Pattern.matches("^[0-9]{7,15}$", numero.trim())) {
             return true;
-        } else {
-            System.out.println("Error!; Solo se permiten números.");
-            return false;
         }
+        System.out.println("Error: Ingrese solo números (entre 7 y 15 dígitos).");
+        return false;
     }
 
+    public boolean validarTextoNoVacio(String texto, String nombreCampo) {
+        if (texto != null && !texto.trim().isEmpty()) {
+            return true;
+        }
+        System.out.println("Error: El campo '" + nombreCampo + "' no puede estar vacío.");
+        return false;
+    }
 
+    public boolean validarEnteroPositivo(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            System.out.println("Error: Debe ingresar un número entero mayor a 0.");
+            return false;
+        }
+        try {
+            int valor = Integer.parseInt(texto.trim());
+            if (valor > 0) {
+                return true;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        System.out.println("Error: Debe ingresar un número entero mayor a 0.");
+        return false;
+    }
+
+    public boolean validarDecimalPositivo(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            System.out.println("Error: Debe ingresar una cantidad numérica mayor a 0.");
+            return false;
+        }
+        try {
+            double valor = Double.parseDouble(texto.trim().replace(",", "."));
+            if (valor > 0) {
+                return true;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        System.out.println("Error: Debe ingresar un número válido mayor a 0 (Ej: 2.5).");
+        return false;
+    }
+
+    public boolean validarCategoriaGuia(String categoria) {
+        if (categoria != null) {
+            String c = categoria.trim();
+            if (c.equals("Plástico") || c.equals("Vidrio") || c.equals("Papel") || c.equals("Orgánico")) {
+                return true;
+            }
+        }
+        System.out.println("Error: Categoría inválida. Use exactamente: Plástico, Vidrio, Papel u Orgánico.");
+        return false;
+    }
+
+    public LocalDateTime parsearFechaFutura(String textoFecha) {
+        if (textoFecha == null || textoFecha.trim().isEmpty()) {
+            System.out.println("Error: La fecha no puede estar vacía.");
+            return null;
+        }
+        try {
+            LocalDateTime fecha = LocalDateTime.parse(textoFecha.trim(), FORMATO_FECHA_HORA);
+            if (fecha.isBefore(LocalDateTime.now())) {
+                System.out.println("Error: No se permite programar recordatorios con fechas pasadas.");
+                return null;
+            }
+            return fecha;
+        } catch (DateTimeParseException e) {
+            System.out.println("Error: Formato inválido. Use dd/MM/yyyy HH:mm (Ej: 30/12/2026 08:30).");
+            return null;
+        }
+    }
 }

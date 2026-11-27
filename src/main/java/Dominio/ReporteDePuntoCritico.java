@@ -16,14 +16,14 @@ public class ReporteDePuntoCritico {
     //sin parametros
     public ReporteDePuntoCritico() {
         this(1, "Sector Centro Norte, esquina principal", "Acumulación de residuos sólidos",
-                "evidencia_01.jpg", "Pendiente", "Sin resolución", new Date());
+                "evidencia_01.jpg", "Abierto", "Sin resolución", new Date());
     }
 
     //constructor parametrizado
     public ReporteDePuntoCritico(int idDeReporte, String sectorReferenciaDeUbicacion,
                                  String descripcionDelProblema, String fotografiaDeEvidencia) {
         this(idDeReporte, sectorReferenciaDeUbicacion, descripcionDelProblema,
-                fotografiaDeEvidencia, "Pendiente", "Sin resolución", new Date());
+                fotografiaDeEvidencia, "Abierto", "Sin resolución", new Date());
     }
 
     public ReporteDePuntoCritico(int idDeReporte, String sectorReferenciaDeUbicacion,
@@ -33,7 +33,7 @@ public class ReporteDePuntoCritico {
         this.sectorReferenciaDeUbicacion = "Sector Centro Norte, esquina principal";
         this.descripcionDelProblema = "Acumulación de residuos sólidos";
         this.fotografiaDeEvidencia = "evidencia_01.jpg";
-        this.estado = "Pendiente";
+        this.estado = "Abierto";
         this.notaDeResolucion = "Sin resolución";
         this.fechaDeCierre = new Date();
 
@@ -51,7 +51,7 @@ public class ReporteDePuntoCritico {
                 otro != null ? otro.sectorReferenciaDeUbicacion : "Sector Centro Norte, esquina principal",
                 otro != null ? otro.descripcionDelProblema : "Acumulación de residuos sólidos",
                 otro != null ? otro.fotografiaDeEvidencia : "evidencia_01.jpg",
-                otro != null ? otro.estado : "Pendiente",
+                otro != null ? otro.estado : "Abierto",
                 otro != null ? otro.notaDeResolucion : "Sin resolución",
                 otro != null && otro.fechaDeCierre != null ? new Date(otro.fechaDeCierre.getTime()) : new Date());
     }

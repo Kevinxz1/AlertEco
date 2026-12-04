@@ -157,6 +157,20 @@ public class Recolector extends Usuario {
         return false;
     }
 
+    // Busqueda en los CRUD de ID a nombre/texto
+    public EntregaDeReciclaje buscarEntregaValidada(String tipoDeMaterial) {
+        if (tipoDeMaterial == null) {
+            return null;
+        }
+        for (EntregaDeReciclaje actual : entregasValidadas) {
+            if (actual != null && actual.getTipoDeMaterial() != null &&
+                    actual.getTipoDeMaterial().equalsIgnoreCase(tipoDeMaterial.trim())) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

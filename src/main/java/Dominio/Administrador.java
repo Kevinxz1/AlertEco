@@ -375,6 +375,46 @@ public class Administrador extends Usuario {
         return false;
     }
 
+    // Busqueda en los CRUD de ID a nombre/texto
+    public LugarDeAcopio buscarLugarDeAcopio(String nombreDelCentro) {
+        if (nombreDelCentro == null) {
+            return null;
+        }
+        for (LugarDeAcopio actual : lugaresDeAcopioGestionados) {
+            if (actual != null && actual.getNombreDelCentroDeAcopio() != null &&
+                    actual.getNombreDelCentroDeAcopio().equalsIgnoreCase(nombreDelCentro.trim())) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
+    public GuiaDeReciclaje buscarGuiaPublicada(String tituloEInstrucciones) {
+        if (tituloEInstrucciones == null) {
+            return null;
+        }
+        for (GuiaDeReciclaje actual : guiasPublicadas) {
+            if (actual != null && actual.getTituloEInstrucciones() != null &&
+                    actual.getTituloEInstrucciones().equalsIgnoreCase(tituloEInstrucciones.trim())) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
+    public ReporteDePuntoCritico buscarReporteResuelto(String descripcionDelProblema) {
+        if (descripcionDelProblema == null) {
+            return null;
+        }
+        for (ReporteDePuntoCritico actual : reportesResueltos) {
+            if (actual != null && actual.getDescripcionDelProblema() != null &&
+                    actual.getDescripcionDelProblema().equalsIgnoreCase(descripcionDelProblema.trim())) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

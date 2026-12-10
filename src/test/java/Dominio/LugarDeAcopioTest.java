@@ -82,4 +82,16 @@ public class LugarDeAcopioTest {
         assertFalse(lugar.actualizarLugar((LugarDeAcopio) null));
         assertFalse(lugar.tieneMismoEstado((LugarDeAcopio) null));
     }
+
+    @Test
+    void testCrudReportesEnLugar() {
+        LugarDeAcopio lugar = new LugarDeAcopio();
+        ReporteDePuntoCritico rep = new ReporteDePuntoCritico(1, "Entrada", "Basura acumulada", "img.jpg");
+
+        assertTrue(lugar.crearReporte(rep));
+        assertEquals(1, lugar.getReportes().length);
+        assertNotNull(lugar.buscarReporte("Basura acumulada"));
+        assertTrue(lugar.eliminarReporte(0));
+        assertEquals(0, lugar.getReportes().length);
+    }
 }

@@ -1,5 +1,6 @@
 package Dominio;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 public class LugarDeAcopio {
@@ -10,22 +11,32 @@ public class LugarDeAcopio {
     private String horarioDeAtencion;
     private String materialesAceptados;
     private String estado;
+    private ReporteDePuntoCritico[] reportes;
 
     //sin parametros
     public LugarDeAcopio() {
         this(1, "Punto Eco Norte", "Av. Amazonas y Naciones Unidas",
-                "Lunes a Sábado 08:00 - 17:00", "Plástico, Vidrio, Papel", "Disponible");
+                "Lunes a Sábado 08:00 - 17:00", "Plástico, Vidrio, Papel", "Disponible",
+                new ReporteDePuntoCritico[0]);
     }
 
     //constructor parametrizado
     public LugarDeAcopio(int idDelLugar, String nombreDelCentroDeAcopio, String direccionSector,
                          String horarioDeAtencion, String materialesAceptados, String estado) {
+        this(idDelLugar, nombreDelCentroDeAcopio, direccionSector, horarioDeAtencion,
+                materialesAceptados, estado, new ReporteDePuntoCritico[0]);
+    }
+
+    public LugarDeAcopio(int idDelLugar, String nombreDelCentroDeAcopio, String direccionSector,
+                         String horarioDeAtencion, String materialesAceptados, String estado,
+                         ReporteDePuntoCritico[] reportes) {
         this.idDelLugar = 1;
         this.nombreDelCentroDeAcopio = "Punto Eco Norte";
         this.direccionSector = "Av. Amazonas y Naciones Unidas";
         this.horarioDeAtencion = "Lunes a Sábado 08:00 - 17:00";
         this.materialesAceptados = "Plástico, Vidrio, Papel";
         this.estado = "Disponible";
+        this.reportes = new ReporteDePuntoCritico[0];
 
         setIdDelLugar(idDelLugar);
         setNombreDelCentroDeAcopio(nombreDelCentroDeAcopio);
@@ -33,6 +44,7 @@ public class LugarDeAcopio {
         setHorarioDeAtencion(horarioDeAtencion);
         setMaterialesAceptados(materialesAceptados);
         setEstado(estado);
+        setReportes(reportes);
     }
 
     public LugarDeAcopio(LugarDeAcopio otro) {
@@ -41,7 +53,8 @@ public class LugarDeAcopio {
                 otro != null ? otro.direccionSector : "Av. Amazonas y Naciones Unidas",
                 otro != null ? otro.horarioDeAtencion : "Lunes a Sábado 08:00 - 17:00",
                 otro != null ? otro.materialesAceptados : "Plástico, Vidrio, Papel",
-                otro != null ? otro.estado : "Disponible");
+                otro != null ? otro.estado : "Disponible",
+                otro != null ? Arrays.copyOf(otro.reportes, otro.reportes.length) : new ReporteDePuntoCritico[0]);
     }
 
     //Get
@@ -67,6 +80,10 @@ public class LugarDeAcopio {
 
     public String getEstado() {
         return estado;
+    }
+
+    public ReporteDePuntoCritico[] getReportes() {
+        return reportes;
     }
 
     //Set
@@ -118,6 +135,14 @@ public class LugarDeAcopio {
         }
     }
 
+    public void setReportes(ReporteDePuntoCritico[] reportes) {
+        if (reportes != null) {
+            this.reportes = reportes;
+        } else {
+            System.out.println("Error: La lista de reportes no puede ser nula.");
+        }
+    }
+
     //Métodos de negocio
     public boolean actualizarLugar(String nombreDelCentroDeAcopio, String direccionSector,
                                    String horarioDeAtencion, String materialesAceptados, String estado) {
@@ -156,6 +181,87 @@ public class LugarDeAcopio {
         return tieneMismoEstado(otroLugar.getEstado());
     }
 
+    //CRUD: Reportes de Puntos Críticos
+    public boolean crearReporte(ReporteDePuntoCritico reporte) {
+        if (reporte == null || buscarReporte(reporte) != null) {
+            return false;
+        }
+        ReporteDePuntoCritico[] nuevoArreglo = Arrays.copyOf(reportes, reportes.length + 1);
+        nuevoArreglo[reportes.length] = reporte;
+        this.reportes = nuevoArreglo;
+        return true;
+    }
+
+    public String consultarReportes() {
+        if (reportes.length == 0) {
+            return "No existen reportes registrados para este lugar de acopio.";
+        }
+        StringBuilder sb = new StringBuilder("Reportes del lugar " + nombreDelCentroDeAcopio + ":");
+        for (int i = 0; i < reportes.length; i++) {
+            sb.append("\n[").append(i).append("] ").append(reportes[i]);
+        }
+        return sb.toString();
+    }
+
+    public ReporteDePuntoCritico buscarReporte(ReporteDePuntoCritico reporte) {
+        if (reporte == null) {
+            return null;
+        }
+        for (ReporteDePuntoCritico actual : reportes) {
+            if (actual != null && actual.equals(reporte)) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
+    public ReporteDePuntoCritico buscarReporte(int indice) {
+        if (indice < 0 || indice >= reportes.length) {
+            return null;
+        }
+        return reportes[indice];
+    }
+
+    public ReporteDePuntoCritico buscarReporte(String descripcionDelProblema) {
+        if (descripcionDelProblema == null) {
+            return null;
+        }
+        for (ReporteDePuntoCritico actual : reportes) {
+            if (actual != null && actual.getDescripcionDelProblema() != null &&
+                    actual.getDescripcionDelProblema().equalsIgnoreCase(descripcionDelProblema.trim())) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
+    public boolean editarReporte(int indice, ReporteDePuntoCritico nuevoReporte) {
+        if (indice < 0 || indice >= reportes.length || nuevoReporte == null) {
+            return false;
+        }
+        for (int i = 0; i < reportes.length; i++) {
+            if (i != indice && reportes[i] != null && reportes[i].equals(nuevoReporte)) {
+                return false;
+            }
+        }
+        reportes[indice] = nuevoReporte;
+        return true;
+    }
+
+    public boolean eliminarReporte(int indice) {
+        if (indice < 0 || indice >= reportes.length) {
+            return false;
+        }
+        ReporteDePuntoCritico[] nuevoArreglo = new ReporteDePuntoCritico[reportes.length - 1];
+        for (int i = 0, j = 0; i < reportes.length; i++) {
+            if (i != indice) {
+                nuevoArreglo[j++] = reportes[i];
+            }
+        }
+        this.reportes = nuevoArreglo;
+        return true;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -181,6 +287,7 @@ public class LugarDeAcopio {
                 "\n- Dirección / Sector: " + direccionSector +
                 "\n- Horario de Atención: " + horarioDeAtencion +
                 "\n- Materiales Aceptados: " + materialesAceptados +
-                "\n- Estado: " + estado;
+                "\n- Estado: " + estado +
+                "\n- Reportes asociados (" + reportes.length + "): " + Arrays.toString(reportes);
     }
 }

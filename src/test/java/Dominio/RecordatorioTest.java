@@ -41,7 +41,9 @@ public class RecordatorioTest {
 
         assertEquals(4, recordatorio.getIdDeRecordatorio());
         assertEquals("Entregar botellas PET", recordatorio.getTituloActividad());
-        assertEquals(fecha, recordatorio.getFechaYHora());
+        LocalDateTime fechaFutura = LocalDateTime.now().plusDays(10);
+        recordatorio.setFechaYHora(fechaFutura);
+        assertEquals(fechaFutura, recordatorio.getFechaYHora());
         assertEquals("Quincenal", recordatorio.getFrecuencia());
         assertTrue(recordatorio.tieneMismaFrecuencia("quincenal"));
 

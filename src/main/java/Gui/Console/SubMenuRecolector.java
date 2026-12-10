@@ -1,9 +1,9 @@
 package Gui.Console;
 
 import Dominio.EntregaDeReciclaje;
+import Dominio.GestorReciclaje;
 import Dominio.PagoDeReciclaje;
 import Dominio.Recolector;
-import Dominio.UsuarioDelHogar;
 
 import java.util.Date;
 import java.util.Scanner;
@@ -11,21 +11,21 @@ import java.util.Scanner;
 public class SubMenuRecolector {
 
     private Scanner scanner;
-    private Recolector recolector;
+    private GestorReciclaje gestor;
     private int siguienteIdPago = 2;
 
-    public SubMenuRecolector(Scanner scanner, Recolector recolector) {
+    public SubMenuRecolector(Scanner scanner, GestorReciclaje gestor) {
         this.scanner = scanner;
-        this.recolector = recolector;
+        this.gestor = gestor;
     }
 
-    public void menuRecolector(UsuarioDelHogar[] usuariosHogar) {
+    public void menuRecolector(Recolector recolector) {
         int opcion;
         do {
-            System.out.println("MENÚ RECOLECTOR (" + recolector.getNombresYApellidos() + "");
-            System.out.println("1. Consultar entregas pendientes de validación ");
-            System.out.println("2. Validar o rechazar entrega de reciclaje ");
-            System.out.println("3. Consultar historial de entregas validadas ");
+            System.out.println("\nMENÚ RECOLECTOR (" + recolector.getNombresYApellidos() + ")");
+            System.out.println("1. Consultar entregas pendientes de validación");
+            System.out.println("2. Validar o rechazar entrega de reciclaje");
+            System.out.println("3. Consultar historial de entregas validadas");
             System.out.println("4. Consultar mi perfil");
             System.out.println("5. Cerrar sesión");
             System.out.print("Seleccione una opción: ");
@@ -34,13 +34,13 @@ public class SubMenuRecolector {
 
             switch (opcion) {
                 case 1:
-                    listarEntregasPendientes(usuariosHogar);
+                    listarEntregasPendientes();
                     break;
                 case 2:
-                    validarORechazarEntrega(usuariosHogar);
+                    validarORechazarEntrega();
                     break;
                 case 3:
-                    System.out.println("\n" + recolector.consultarEntregasValidadas());
+                    listarEntregasValidadas();
                     break;
                 case 4:
                     System.out.println("\n" + recolector.consultarCuenta());
@@ -54,19 +54,13 @@ public class SubMenuRecolector {
         } while (opcion != 5);
     }
 
-    private void listarEntregasPendientes(UsuarioDelHogar[] usuariosHogar) {
+    private void listarEntregasPendientes() {
         boolean hayPendientes = false;
-        System.out.println("ENTREGAS PENDIENTES");
-        for (UsuarioDelHogar u : usuariosHogar) {
-            if (u == null) {
-                continue;
-            }
-            for (EntregaDeReciclaje e : u.getEntregasRegistradas()) {
-                if (e != null && "Pendiente".equalsIgnoreCase(e.getEstado())) {
-                    System.out.println("\nHogar: " + u.getNombresYApellidos());
-                    System.out.println(e);
-                    hayPendientes = true;
-                }
+        System.out.println("\nENTREGAS PENDIENTES");
+        for (EntregaDeReciclaje e : gestor.getEntregas()) {
+            if (e != null && "Pendiente".equalsIgnoreCase(e.getEstado())) {
+                System.out.println("\n" + e);
+                hayPendientes = true;
             }
         }
         if (!hayPendientes) {
@@ -74,82 +68,65 @@ public class SubMenuRecolector {
         }
     }
 
-    private void validarORechazarEntrega(UsuarioDelHogar[] usuariosHogar) {
-        listarEntregasPendientes(usuariosHogar);
+    private void listarEntregasValidadas() {
+        boolean hayValidadas = false;
+        System.out.println("\nENTREGAS VALIDADAS");
+        for (EntregaDeReciclaje e : gestor.getEntregas()) {
+            if (e != null && "Validada".equalsIgnoreCase(e.getEstado())) {
+                System.out.println("\n" + e);
+                hayValidadas = true;
+            }
+        }
+        if (!hayValidadas) {
+            System.out.println("No existen entregas validadas registradas.");
+        }
+    }
+
+    private void validarORechazarEntrega() {
+        listarEntregasPendientes();
         System.out.print("\nIngrese el ID de la entrega a gestionar: ");
         int idEntrega = leerEntero();
 
-        for (UsuarioDelHogar u : usuariosHogar) {
-            if (u == null) {
-                continue;
-            }
-            for (EntregaDeReciclaje e : u.getEntregasRegistradas()) {
-                if (e != null && e.getIdEntrega() == idEntrega) {
-                    if (!"Pendiente".equalsIgnoreCase(e.getEstado())) {
-                        System.out.println("Esa entrega ya fue procesada (Estado: " + e.getEstado() + ").");
-                        return;
-                    }
-
-                    System.out.println("1. Validar entrega (genera pago automático)");
-                    System.out.println("2. Rechazar entrega");
-                    System.out.print("Decisión: ");
-                    int decision = leerEntero();
-
-                    if (decision == 1) {
-                        System.out.print("Observaciones de validación (opcional): ");
-                        String obs = scanner.nextLine().trim();
-                        if (!obs.isEmpty()) {
-                            e.setObservaciones(obs);
-                        }
-                        e.setEstado("Validada");
-                        recolector.crearEntregaValidada(e);
-
-                        double monto = calcularMonto(e.getTipoDeMaterial(), e.getPesoOCantidadAproximada());
-                        PagoDeReciclaje pago = new PagoDeReciclaje(siguienteIdPago++, monto, new Date(), "Pendiente");
-                        pago.generarPago();
-                        e.setPagoDeReciclaje(pago);
-                        u.crearPagoRecibido(pago);
-
-                        System.out.println("Entrega #" + idEntrega + " validada. Pago acreditado al hogar por $" + monto + ".");
-                    } else if (decision == 2) {
-                        System.out.print("Motivo de rechazo: ");
-                        String motivo = scanner.nextLine().trim();
-                        if (motivo.isEmpty()) {
-                            motivo = "Material contaminado o no conforme";
-                        }
-                        e.setEstado("Rechazada");
-                        e.setObservaciones(motivo);
-                        System.out.println("Entrega #" + idEntrega + " marcada como 'Rechazada'.");
-                    } else {
-                        System.out.println("Opción inválida.");
-                    }
+        for (EntregaDeReciclaje e : gestor.getEntregas()) {
+            if (e != null && e.getIdEntrega() == idEntrega) {
+                if (!"Pendiente".equalsIgnoreCase(e.getEstado())) {
+                    System.out.println("Esa entrega ya fue procesada (Estado: " + e.getEstado() + ").");
                     return;
                 }
+
+                System.out.println("1. Validar entrega (genera pago automático)");
+                System.out.println("2. Rechazar entrega");
+                System.out.print("Decisión: ");
+                int decision = leerEntero();
+
+                if (decision == 1) {
+                    System.out.print("Observaciones de validación (opcional): ");
+                    String obs = scanner.nextLine().trim();
+                    if (!obs.isEmpty()) {
+                        e.setObservaciones(obs);
+                    }
+                    gestor.validarEntrega(e);
+
+                    PagoDeReciclaje pago = new PagoDeReciclaje(siguienteIdPago++, 1.0, new Date(), "Pendiente");
+                    if (gestor.procesarPago(e, pago)) {
+                        System.out.println("Entrega #" + idEntrega + " validada. Pago acreditado por $" + pago.getMontoDePago() + ".");
+                    }
+                } else if (decision == 2) {
+                    System.out.print("Motivo de rechazo: ");
+                    String motivo = scanner.nextLine().trim();
+                    if (motivo.isEmpty()) {
+                        motivo = "Material contaminado o no conforme";
+                    }
+                    e.setEstado("Rechazada");
+                    e.setObservaciones(motivo);
+                    System.out.println("Entrega #" + idEntrega + " marcada como 'Rechazada'.");
+                } else {
+                    System.out.println("Opción inválida.");
+                }
+                return;
             }
         }
         System.out.println("No se encontró ninguna entrega con ID " + idEntrega + ".");
-    }
-
-    private double calcularMonto(String material, double pesoKg) {
-        double tarifa;
-        switch (material.trim().toLowerCase()) {
-            case "plástico":
-            case "plastico":
-                tarifa = 0.50;
-                break;
-            case "vidrio":
-                tarifa = 0.30;
-                break;
-            case "papel":
-            case "cartón":
-            case "carton":
-                tarifa = 0.25;
-                break;
-            default:
-                tarifa = 0.20;
-                break;
-        }
-        return Math.round(pesoKg * tarifa * 100.0) / 100.0;
     }
 
     private int leerEntero() {

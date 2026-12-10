@@ -1,5 +1,6 @@
 package Gui.Console;
 
+import Dominio.GestorReciclaje;
 import Dominio.Usuario;
 import Dominio.UsuarioDelHogar;
 import Util.Validador;
@@ -16,8 +17,7 @@ public class RegistroDatos {
         this.validador = validador;
     }
 
-    public UsuarioDelHogar registrarUsuarioHogar(int idAsignado, UsuarioDelHogar[] existentes,
-                                                 String correoAdmin, String correoRecolector) {
+    public UsuarioDelHogar registrarUsuarioHogar(int idAsignado, GestorReciclaje gestor) {
         System.out.println("------------------------------------");
         System.out.println("REGISTRO DEL NUEVO USUARIO DEL HOGAR");
         System.out.println("------------------------------------");
@@ -34,7 +34,7 @@ public class RegistroDatos {
             System.out.print("Correo electrónico: ");
             correo = scanner.nextLine().trim();
             correoDisponible = validador.validarCorreo(correo);
-            if (correoDisponible && existeCorreo(correo, existentes, correoAdmin, correoRecolector)) {
+            if (correoDisponible && gestor.buscarUsuario(correo) != null) {
                 System.out.println("Error: Ese correo ya se encuentra registrado.");
                 correoDisponible = false;
             }
@@ -94,20 +94,5 @@ public class RegistroDatos {
         usuario.setSectorDireccion(sector);
         usuario.setContrasena(contrasenia);
         System.out.println("Datos de cuenta actualizados correctamente.");
-    }
-
-    private boolean existeCorreo(String correo, UsuarioDelHogar[] existentes,
-                                 String correoAdmin, String correoRecolector) {
-        if (correo.equalsIgnoreCase(correoAdmin) || correo.equalsIgnoreCase(correoRecolector)) {
-            return true;
-        }
-        if (existentes != null) {
-            for (UsuarioDelHogar u : existentes) {
-                if (u != null && u.getCorreoElectronico().equalsIgnoreCase(correo)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 }

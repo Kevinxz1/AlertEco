@@ -1,13 +1,14 @@
 package Gui.Console;
 
 import Dominio.Administrador;
+import Dominio.GestorReciclaje;
 import Dominio.GuiaDeReciclaje;
 import Dominio.LugarDeAcopio;
 import Dominio.ReporteDePuntoCritico;
+import Dominio.Usuario;
 import Dominio.UsuarioDelHogar;
 import Util.Validador;
 
-import java.util.Date;
 import java.util.Scanner;
 
 public class SubMenuAdministrador {
@@ -15,19 +16,19 @@ public class SubMenuAdministrador {
     private Scanner scanner;
     private Validador validador;
     private RegistroDatos registroDatos;
-    private Administrador admin;
+    private GestorReciclaje gestor;
     private int siguienteIdLugar = 3;
     private int siguienteIdGuia = 3;
 
     public SubMenuAdministrador(Scanner scanner, Validador validador,
-                                RegistroDatos registroDatos, Administrador admin) {
+                                RegistroDatos registroDatos, GestorReciclaje gestor) {
         this.scanner = scanner;
         this.validador = validador;
         this.registroDatos = registroDatos;
-        this.admin = admin;
+        this.gestor = gestor;
     }
 
-    public void menuAdministrador(UsuarioDelHogar[] usuariosHogar) {
+    public void menuAdministrador(Administrador admin) {
         int opcion;
         do {
             System.out.println("\n====== MENÚ ADMINISTRADOR (" + admin.getNombresYApellidos() + ") ======");
@@ -42,7 +43,7 @@ public class SubMenuAdministrador {
 
             switch (opcion) {
                 case 1:
-                    gestionarCuentas(usuariosHogar);
+                    gestionarCuentas(admin);
                     break;
                 case 2:
                     gestionarLugaresDeAcopio();
@@ -51,7 +52,7 @@ public class SubMenuAdministrador {
                     gestionarGuiasDeReciclaje();
                     break;
                 case 4:
-                    gestionarPuntosCriticos(usuariosHogar);
+                    gestionarPuntosCriticos();
                     break;
                 case 5:
                     System.out.println("Cerrando sesión de Administrador...");
@@ -62,7 +63,7 @@ public class SubMenuAdministrador {
         } while (opcion != 5);
     }
 
-    private void gestionarCuentas(UsuarioDelHogar[] usuariosHogar) {
+    private void gestionarCuentas(Administrador admin) {
         System.out.println("\n--- GESTIÓN DE CUENTAS ---");
         System.out.println("1. Consultar mi cuenta de administrador");
         System.out.println("2. Actualizar mi cuenta");
@@ -79,19 +80,22 @@ public class SubMenuAdministrador {
                 registroDatos.actualizarCuenta(admin);
                 break;
             case 3:
-                if (usuariosHogar.length == 0) {
-                    System.out.println("No hay usuarios del hogar registrados.");
-                } else {
-                    for (UsuarioDelHogar u : usuariosHogar) {
+                boolean hayUsuarios = false;
+                for (Usuario u : gestor.getUsuarios()) {
+                    if (u instanceof UsuarioDelHogar) {
                         System.out.println("\n" + u.consultarCuenta());
+                        hayUsuarios = true;
                     }
+                }
+                if (!hayUsuarios) {
+                    System.out.println("No hay usuarios del hogar registrados.");
                 }
                 break;
             case 4:
                 System.out.print("Ingrese el ID del usuario del hogar a desactivar: ");
                 int idBuscado = leerEntero();
-                for (UsuarioDelHogar u : usuariosHogar) {
-                    if (u != null && u.getIdUsuario() == idBuscado) {
+                for (Usuario u : gestor.getUsuarios()) {
+                    if (u instanceof UsuarioDelHogar && u.getIdUsuario() == idBuscado) {
                         System.out.print("¿Confirmar baja del usuario " + u.getNombresYApellidos() + "? (S/N): ");
                         if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
                             u.eliminarCuenta();
@@ -102,7 +106,7 @@ public class SubMenuAdministrador {
                         return;
                     }
                 }
-                System.out.println("No se encontró un usuario con ese ID.");
+                System.out.println("No se encontró un usuario del hogar con ese ID.");
                 break;
             default:
                 System.out.println("Opción inválida.");
@@ -111,8 +115,8 @@ public class SubMenuAdministrador {
 
     private void gestionarLugaresDeAcopio() {
         System.out.println("GESTIONAR LUGARES DE ACOPIO");
-        System.out.println("\n 1. Registrar lugar de acopio ");
-        System.out.println("2. Actualizar lugar de acopio ");
+        System.out.println("\n1. Registrar lugar de acopio");
+        System.out.println("2. Actualizar lugar de acopio");
         System.out.println("3. Consultar lugares de acopio");
         System.out.println("4. Eliminar lugar de acopio");
         System.out.print("Seleccione: ");
@@ -147,19 +151,19 @@ public class SubMenuAdministrador {
                 LugarDeAcopio nuevo = new LugarDeAcopio(
                         siguienteIdLugar++, nombre, direccion, horario, materiales, "Activo"
                 );
-                if (admin.crearLugarDeAcopio(nuevo)) {
+                if (gestor.crearLugarDeAcopio(nuevo)) {
                     System.out.println("Lugar de acopio registrado correctamente.");
                 }
                 break;
 
             case 2:
-                System.out.println("\n" + admin.consultarLugaresDeAcopio());
-                if (admin.getLugaresDeAcopioGestionados().length == 0) {
+                System.out.println("\n" + gestor.consultarLugaresDeAcopio());
+                if (gestor.getLugaresDeAcopio().length == 0) {
                     return;
                 }
                 System.out.print("Índice del lugar a actualizar: ");
                 int idxEdit = leerEntero();
-                LugarDeAcopio actual = admin.buscarLugarDeAcopio(idxEdit);
+                LugarDeAcopio actual = gestor.buscarLugarDeAcopio(idxEdit);
                 if (actual == null) {
                     System.out.println("Índice inválido.");
                     return;
@@ -195,31 +199,31 @@ public class SubMenuAdministrador {
                 } while (!validador.validarTextoNoVacio(nEstado, "Estado"));
 
                 LugarDeAcopio editado = new LugarDeAcopio(
-                        actual.getIdDelLugar(), nNombre, nDir, nHorario, nMat, nEstado
+                        actual.getIdDelLugar(), nNombre, nDir, nHorario, nMat, nEstado, actual.getReportes()
                 );
-                if (admin.editarLugarDeAcopio(idxEdit, editado)) {
+                if (gestor.editarLugarDeAcopio(idxEdit, editado)) {
                     System.out.println("Lugar actualizado correctamente.");
                 }
                 break;
 
             case 3:
-                System.out.println("\n" + admin.consultarLugaresDeAcopio());
+                System.out.println("\n" + gestor.consultarLugaresDeAcopio());
                 break;
 
             case 4:
-                System.out.println("\n" + admin.consultarLugaresDeAcopio());
-                if (admin.getLugaresDeAcopioGestionados().length == 0) {
+                System.out.println("\n" + gestor.consultarLugaresDeAcopio());
+                if (gestor.getLugaresDeAcopio().length == 0) {
                     return;
                 }
                 System.out.print("Índice del lugar a eliminar: ");
                 int idxDel = leerEntero();
-                if (admin.buscarLugarDeAcopio(idxDel) == null) {
+                if (gestor.buscarLugarDeAcopio(idxDel) == null) {
                     System.out.println("Índice inválido.");
                     return;
                 }
                 System.out.print("¿Confirma la eliminación del lugar? (S/N): ");
                 if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
-                    admin.eliminarLugarDeAcopio(idxDel);
+                    gestor.eliminarLugarDeAcopio(idxDel);
                     System.out.println("Lugar eliminado correctamente.");
                 } else {
                     System.out.println("Operación cancelada.");
@@ -255,19 +259,19 @@ public class SubMenuAdministrador {
                 } while (!validador.validarTextoNoVacio(instrucciones, "Título e instrucciones"));
 
                 GuiaDeReciclaje guia = new GuiaDeReciclaje(siguienteIdGuia++, categoria, instrucciones);
-                if (admin.crearGuiaPublicada(guia)) {
+                if (gestor.crearGuiaDeReciclaje(guia)) {
                     System.out.println("Guía publicada correctamente.");
                 }
                 break;
 
             case 2:
-                System.out.println("\n" + admin.consultarGuiasPublicadas());
-                if (admin.getGuiasPublicadas().length == 0) {
+                System.out.println("\n" + gestor.consultarGuiasDeReciclaje());
+                if (gestor.getGuiasDeReciclaje().length == 0) {
                     return;
                 }
                 System.out.print("Índice de la guía a actualizar: ");
                 int idxEdit = leerEntero();
-                GuiaDeReciclaje actual = admin.buscarGuiaPublicada(idxEdit);
+                GuiaDeReciclaje actual = gestor.buscarGuiaDeReciclaje(idxEdit);
                 if (actual == null) {
                     System.out.println("Índice inválido.");
                     return;
@@ -285,23 +289,23 @@ public class SubMenuAdministrador {
                 } while (!validador.validarTextoNoVacio(nInst, "Título e instrucciones"));
 
                 GuiaDeReciclaje editada = new GuiaDeReciclaje(actual.getIdDeGuia(), nCat, nInst);
-                if (admin.editarGuiaPublicada(idxEdit, editada)) {
+                if (gestor.editarGuiaDeReciclaje(idxEdit, editada)) {
                     System.out.println("Guía actualizada correctamente.");
                 }
                 break;
 
             case 3:
-                System.out.println("\n" + admin.consultarGuiasPublicadas());
+                System.out.println("\n" + gestor.consultarGuiasDeReciclaje());
                 break;
 
             case 4:
-                System.out.println("\n" + admin.consultarGuiasPublicadas());
-                if (admin.getGuiasPublicadas().length == 0) {
+                System.out.println("\n" + gestor.consultarGuiasDeReciclaje());
+                if (gestor.getGuiasDeReciclaje().length == 0) {
                     return;
                 }
                 System.out.print("Índice de la guía a eliminar: ");
                 int idxDel = leerEntero();
-                if (admin.eliminarGuiaPublicada(idxDel)) {
+                if (gestor.eliminarGuiaDeReciclaje(idxDel)) {
                     System.out.println("Guía eliminada correctamente.");
                 } else {
                     System.out.println("Índice inválido.");
@@ -313,9 +317,9 @@ public class SubMenuAdministrador {
         }
     }
 
-    private void gestionarPuntosCriticos(UsuarioDelHogar[] usuariosHogar) {
-        System.out.println("\nGESTIONAR PUNTOS CRÍTICO");
-        System.out.println("1. Consultar reportes ciudadanos (H6.2)");
+    private void gestionarPuntosCriticos() {
+        System.out.println("\nGESTIONAR PUNTOS CRÍTICOS");
+        System.out.println("1. Consultar reportes ciudadanos por lugar de acopio (H6.2)");
         System.out.println("2. Resolver / cerrar reporte por ID (H6.3)");
         System.out.println("3. Consultar historial de reportes resueltos");
         System.out.print("Seleccione: ");
@@ -324,10 +328,9 @@ public class SubMenuAdministrador {
         switch (op) {
             case 1:
                 boolean hayReportes = false;
-                for (UsuarioDelHogar u : usuariosHogar) {
-                    if (u != null && u.getReportesCreados().length > 0) {
-                        System.out.println("\nReportes de " + u.getNombresYApellidos() + ":");
-                        System.out.println(u.consultarReportesCreados());
+                for (LugarDeAcopio l : gestor.getLugaresDeAcopio()) {
+                    if (l != null && l.getReportes().length > 0) {
+                        System.out.println("\n" + l.consultarReportes());
                         hayReportes = true;
                     }
                 }
@@ -339,11 +342,11 @@ public class SubMenuAdministrador {
             case 2:
                 System.out.print("Ingrese el ID del reporte a cerrar: ");
                 int idReporte = leerEntero();
-                for (UsuarioDelHogar u : usuariosHogar) {
-                    if (u == null) {
+                for (LugarDeAcopio l : gestor.getLugaresDeAcopio()) {
+                    if (l == null) {
                         continue;
                     }
-                    for (ReporteDePuntoCritico r : u.getReportesCreados()) {
+                    for (ReporteDePuntoCritico r : l.getReportes()) {
                         if (r != null && r.getIdDeReporte() == idReporte) {
                             if ("Resuelto".equalsIgnoreCase(r.getEstado())) {
                                 System.out.println("Aviso: El reporte ya fue atendido previamente.");
@@ -354,11 +357,9 @@ public class SubMenuAdministrador {
                             if (nota.isEmpty()) {
                                 nota = "Atendido y limpiado";
                             }
-                            r.setEstado("Resuelto");
-                            r.setNotaDeResolucion(nota);
-                            r.setFechaDeCierre(new Date());
-                            admin.crearReporteResuelto(r);
-                            System.out.println("Reporte #" + idReporte + " cerrado y marcado como 'Resuelto'.");
+                            if (gestor.resolverReporte(l, r, nota)) {
+                                System.out.println("Reporte #" + idReporte + " cerrado y marcado como 'Resuelto'.");
+                            }
                             return;
                         }
                     }
@@ -367,7 +368,22 @@ public class SubMenuAdministrador {
                 break;
 
             case 3:
-                System.out.println("\n" + admin.consultarReportesResueltos());
+                boolean hayResueltos = false;
+                for (LugarDeAcopio l : gestor.getLugaresDeAcopio()) {
+                    if (l == null) {
+                        continue;
+                    }
+                    for (ReporteDePuntoCritico r : l.getReportes()) {
+                        if (r != null && "Resuelto".equalsIgnoreCase(r.getEstado())) {
+                            System.out.println("\nLugar: " + l.getNombreDelCentroDeAcopio());
+                            System.out.println(r);
+                            hayResueltos = true;
+                        }
+                    }
+                }
+                if (!hayResueltos) {
+                    System.out.println("No existen reportes resueltos registrados.");
+                }
                 break;
 
             default:

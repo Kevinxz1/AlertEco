@@ -20,10 +20,15 @@ public class TestLugarDeAcopio {
         System.out.println("Dirección / Sector: " + lugar.getDireccionSector());
         System.out.println("Horario de atención: " + lugar.getHorarioDeAtencion());
         System.out.println("Materiales aceptados: " + lugar.getMaterialesAceptados());
-        System.out.println("Estado: " + lugar.getEstado());
+        System.out.println("Estado inicial: " + lugar.getEstado());
 
-        lugar.setEstado("Lleno");
-        System.out.println("\nDatos actualizados:\n" + lugar);
+        lugar.desactivar();
+        System.out.println("Estado tras desactivar(): " + lugar.getEstado());
+
+        lugar.activar();
+        System.out.println("Estado tras activar(): " + lugar.getEstado());
+
+        System.out.println("\nDatos actuales:\n" + lugar);
         System.out.println("----------------------------");
     }
 }

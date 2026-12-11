@@ -1,8 +1,8 @@
 package Dominio;
 
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UsuarioDelHogarTest {
@@ -30,15 +30,12 @@ public class UsuarioDelHogarTest {
         assertTrue(usuarioTest.crearRecordatorio(recordatorio1));
         assertFalse(usuarioTest.crearRecordatorio(recordatorio1)); // No duplicados
         assertEquals(1, usuarioTest.getRecordatorios().length);
-
-        // Buscar
-        assertNotNull(usuarioTest.buscarRecordatorio(0));
-        assertNotNull(usuarioTest.buscarRecordatorio("Sacar plástico"));
+        assertTrue(usuarioTest.consultarRecordatorios().contains("Sacar plástico"));
 
         // Editar
         Recordatorio actualizado = new Recordatorio(2, "Sacar vidrio", LocalDateTime.now().plusDays(2), "Quincenal");
         assertTrue(usuarioTest.editarRecordatorio(0, actualizado));
-        assertEquals("Sacar vidrio", usuarioTest.buscarRecordatorio(0).getTituloActividad());
+        assertEquals("Sacar vidrio", usuarioTest.getRecordatorios()[0].getTituloActividad());
 
         // Eliminar
         assertTrue(usuarioTest.eliminarRecordatorio(0));
@@ -46,10 +43,23 @@ public class UsuarioDelHogarTest {
     }
 
     @Test
-    void testConstructorCopiaYEquals() {
-        usuarioTest.crearRecordatorio(recordatorio1);
-        UsuarioDelHogar copia = new UsuarioDelHogar(usuarioTest);
-        assertEquals(usuarioTest, copia);
-        assertEquals(1, copia.getRecordatorios().length);
+    void testVisualizarReportesActivos() {
+        LugarDeAcopio lugar = new LugarDeAcopio();
+        ReporteDePuntoCritico[] reportes = {
+                new ReporteDePuntoCritico(1, "Av. Amazonas", "Contenedor lleno", "foto1.jpg", "Abierto", lugar),
+                new ReporteDePuntoCritico(2, "Av. Shyris", "Problema atendido", "foto2.jpg", "Resuelto", lugar)
+        };
+
+        String resultado = usuarioTest.visualizarReportes(reportes);
+        assertTrue(resultado.contains("Contenedor lleno"));
+        assertFalse(resultado.contains("Problema atendido"));
+    }
+
+    @Test
+    void testEquals() {
+        UsuarioDelHogar mismoId = new UsuarioDelHogar(
+                2, "Otro Usuario", "otro@gmail.com", "0988888888",
+                "Sur", "clave1234", "Activo");
+        assertEquals(usuarioTest, mismoId);
     }
 }

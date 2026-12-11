@@ -8,41 +8,24 @@ public class GestorReciclaje {
     private LugarDeAcopio[] lugaresDeAcopio;
     private GuiaDeReciclaje[] guiasDeReciclaje;
     private EntregaDeReciclaje[] entregas;
-    private PagoDeReciclaje[] pagos;
 
-    //sin parametros
     public GestorReciclaje() {
-        this(new Usuario[0], new LugarDeAcopio[0], new GuiaDeReciclaje[0],
-                new EntregaDeReciclaje[0], new PagoDeReciclaje[0]);
+        this(new Usuario[0], new LugarDeAcopio[0], new GuiaDeReciclaje[0], new EntregaDeReciclaje[0]);
     }
 
-    //constructor parametrizado
     public GestorReciclaje(Usuario[] usuarios, LugarDeAcopio[] lugaresDeAcopio,
-                           GuiaDeReciclaje[] guiasDeReciclaje, EntregaDeReciclaje[] entregas,
-                           PagoDeReciclaje[] pagos) {
+                           GuiaDeReciclaje[] guiasDeReciclaje, EntregaDeReciclaje[] entregas) {
         this.usuarios = new Usuario[0];
         this.lugaresDeAcopio = new LugarDeAcopio[0];
         this.guiasDeReciclaje = new GuiaDeReciclaje[0];
         this.entregas = new EntregaDeReciclaje[0];
-        this.pagos = new PagoDeReciclaje[0];
 
         setUsuarios(usuarios);
         setLugaresDeAcopio(lugaresDeAcopio);
         setGuiasDeReciclaje(guiasDeReciclaje);
         setEntregas(entregas);
-        setPagos(pagos);
     }
 
-    //Constructor copia
-    public GestorReciclaje(GestorReciclaje otro) {
-        this(otro != null ? Arrays.copyOf(otro.usuarios, otro.usuarios.length) : new Usuario[0],
-                otro != null ? Arrays.copyOf(otro.lugaresDeAcopio, otro.lugaresDeAcopio.length) : new LugarDeAcopio[0],
-                otro != null ? Arrays.copyOf(otro.guiasDeReciclaje, otro.guiasDeReciclaje.length) : new GuiaDeReciclaje[0],
-                otro != null ? Arrays.copyOf(otro.entregas, otro.entregas.length) : new EntregaDeReciclaje[0],
-                otro != null ? Arrays.copyOf(otro.pagos, otro.pagos.length) : new PagoDeReciclaje[0]);
-    }
-
-    //Get
     public Usuario[] getUsuarios() {
         return usuarios;
     }
@@ -59,11 +42,6 @@ public class GestorReciclaje {
         return entregas;
     }
 
-    public PagoDeReciclaje[] getPagos() {
-        return pagos;
-    }
-
-    //Set
     public void setUsuarios(Usuario[] usuarios) {
         if (usuarios != null) {
             this.usuarios = usuarios;
@@ -96,18 +74,24 @@ public class GestorReciclaje {
         }
     }
 
-    public void setPagos(PagoDeReciclaje[] pagos) {
-        if (pagos != null) {
-            this.pagos = pagos;
-        } else {
-            System.out.println("Error: La lista de pagos no puede ser nula.");
+    // Sesión
+    public Usuario iniciarSesion(String correo, String contrasena) {
+        Usuario encontrado = buscarUsuario(correo);
+        if (encontrado != null && encontrado.validarCredenciales(correo, contrasena)) {
+            return encontrado;
         }
+        return null;
     }
 
     //CRUD: Usuarios
     public boolean crearUsuario(Usuario usuario) {
-        if (usuario == null || buscarUsuario(usuario) != null) {
+        if (usuario == null || buscarUsuario(usuario.getCorreoElectronico()) != null) {
             return false;
+        }
+        for (Usuario actual : usuarios) {
+            if (actual != null && actual.equals(usuario)) {
+                return false;
+            }
         }
         Usuario[] nuevoArreglo = Arrays.copyOf(usuarios, usuarios.length + 1);
         nuevoArreglo[usuarios.length] = usuario;
@@ -126,61 +110,62 @@ public class GestorReciclaje {
         return sb.toString();
     }
 
-    public Usuario buscarUsuario(Usuario usuario) {
-        if (usuario == null) {
-            return null;
-        }
-        for (Usuario actual : usuarios) {
-            if (actual != null && actual.equals(usuario)) {
-                return actual;
-            }
-        }
-        return null;
-    }
-
-    public Usuario buscarUsuario(int indice) {
-        if (indice < 0 || indice >= usuarios.length) {
-            return null;
-        }
-        return usuarios[indice];
-    }
-
     public Usuario buscarUsuario(String correo) {
         if (correo == null) {
             return null;
         }
         for (Usuario actual : usuarios) {
-            if (actual != null && actual.getCorreoElectronico() != null &&
-                    actual.getCorreoElectronico().equalsIgnoreCase(correo.trim())) {
+            if (actual != null && actual.getCorreoElectronico() != null
+                    && actual.getCorreoElectronico().equalsIgnoreCase(correo.trim())) {
                 return actual;
             }
         }
         return null;
     }
 
-    public Usuario buscarUsuarioPorNombre(String nombre) {
-        if (nombre == null) {
-            return null;
+    public boolean editarUsuario(String correo, Usuario nuevoUsuario) {
+        if (correo == null || nuevoUsuario == null) {
+            return false;
         }
-        for (Usuario actual : usuarios) {
-            if (actual != null && actual.getNombresYApellidos() != null &&
-                    actual.getNombresYApellidos().equalsIgnoreCase(nombre.trim())) {
-                return actual;
+        int indice = -1;
+        for (int i = 0; i < usuarios.length; i++) {
+            if (usuarios[i] != null && usuarios[i].getCorreoElectronico() != null
+                    && usuarios[i].getCorreoElectronico().equalsIgnoreCase(correo.trim())) {
+                indice = i;
+                break;
             }
         }
-        return null;
-    }
-
-    public Usuario iniciarSesion(String correo, String contrasena) {
-        Usuario encontrado = buscarUsuario(correo);
-        if (encontrado != null && encontrado.validarCredenciales(correo, contrasena)) {
-            return encontrado;
+        if (indice == -1) {
+            return false;
         }
-        return null;
+        for (int i = 0; i < usuarios.length; i++) {
+            if (i != indice && usuarios[i] != null) {
+                boolean mismoId = usuarios[i].equals(nuevoUsuario);
+                boolean mismoCorreo = usuarios[i].getCorreoElectronico() != null
+                        && nuevoUsuario.getCorreoElectronico() != null
+                        && usuarios[i].getCorreoElectronico().equalsIgnoreCase(nuevoUsuario.getCorreoElectronico().trim());
+                if (mismoId || mismoCorreo) {
+                    return false;
+                }
+            }
+        }
+        usuarios[indice] = nuevoUsuario;
+        return true;
     }
 
-    public boolean eliminarUsuario(int indice) {
-        if (indice < 0 || indice >= usuarios.length) {
+    public boolean eliminarUsuario(String correo) {
+        if (correo == null) {
+            return false;
+        }
+        int indice = -1;
+        for (int i = 0; i < usuarios.length; i++) {
+            if (usuarios[i] != null && usuarios[i].getCorreoElectronico() != null
+                    && usuarios[i].getCorreoElectronico().equalsIgnoreCase(correo.trim())) {
+                indice = i;
+                break;
+            }
+        }
+        if (indice == -1) {
             return false;
         }
         Usuario[] nuevoArreglo = new Usuario[usuarios.length - 1];
@@ -195,8 +180,13 @@ public class GestorReciclaje {
 
     //CRUD: Lugares de Acopio
     public boolean crearLugarDeAcopio(LugarDeAcopio lugar) {
-        if (lugar == null || buscarLugarDeAcopio(lugar) != null) {
+        if (lugar == null) {
             return false;
+        }
+        for (LugarDeAcopio actual : lugaresDeAcopio) {
+            if (actual != null && actual.equals(lugar)) {
+                return false;
+            }
         }
         LugarDeAcopio[] nuevoArreglo = Arrays.copyOf(lugaresDeAcopio, lugaresDeAcopio.length + 1);
         nuevoArreglo[lugaresDeAcopio.length] = lugar;
@@ -213,38 +203,6 @@ public class GestorReciclaje {
             sb.append("\n[").append(i).append("] ").append(lugaresDeAcopio[i]);
         }
         return sb.toString();
-    }
-
-    public LugarDeAcopio buscarLugarDeAcopio(LugarDeAcopio lugar) {
-        if (lugar == null) {
-            return null;
-        }
-        for (LugarDeAcopio actual : lugaresDeAcopio) {
-            if (actual != null && actual.equals(lugar)) {
-                return actual;
-            }
-        }
-        return null;
-    }
-
-    public LugarDeAcopio buscarLugarDeAcopio(int indice) {
-        if (indice < 0 || indice >= lugaresDeAcopio.length) {
-            return null;
-        }
-        return lugaresDeAcopio[indice];
-    }
-
-    public LugarDeAcopio buscarLugarDeAcopio(String nombreDelCentro) {
-        if (nombreDelCentro == null) {
-            return null;
-        }
-        for (LugarDeAcopio actual : lugaresDeAcopio) {
-            if (actual != null && actual.getNombreDelCentroDeAcopio() != null &&
-                    actual.getNombreDelCentroDeAcopio().equalsIgnoreCase(nombreDelCentro.trim())) {
-                return actual;
-            }
-        }
-        return null;
     }
 
     public boolean editarLugarDeAcopio(int indice, LugarDeAcopio nuevoLugar) {
@@ -276,8 +234,13 @@ public class GestorReciclaje {
 
     //CRUD: Guías de Reciclaje
     public boolean crearGuiaDeReciclaje(GuiaDeReciclaje guia) {
-        if (guia == null || buscarGuiaDeReciclaje(guia) != null) {
+        if (guia == null) {
             return false;
+        }
+        for (GuiaDeReciclaje actual : guiasDeReciclaje) {
+            if (actual != null && actual.equals(guia)) {
+                return false;
+            }
         }
         GuiaDeReciclaje[] nuevoArreglo = Arrays.copyOf(guiasDeReciclaje, guiasDeReciclaje.length + 1);
         nuevoArreglo[guiasDeReciclaje.length] = guia;
@@ -294,38 +257,6 @@ public class GestorReciclaje {
             sb.append("\n[").append(i).append("] ").append(guiasDeReciclaje[i]);
         }
         return sb.toString();
-    }
-
-    public GuiaDeReciclaje buscarGuiaDeReciclaje(GuiaDeReciclaje guia) {
-        if (guia == null) {
-            return null;
-        }
-        for (GuiaDeReciclaje actual : guiasDeReciclaje) {
-            if (actual != null && actual.equals(guia)) {
-                return actual;
-            }
-        }
-        return null;
-    }
-
-    public GuiaDeReciclaje buscarGuiaDeReciclaje(int indice) {
-        if (indice < 0 || indice >= guiasDeReciclaje.length) {
-            return null;
-        }
-        return guiasDeReciclaje[indice];
-    }
-
-    public GuiaDeReciclaje buscarGuiaDeReciclaje(String titulo) {
-        if (titulo == null) {
-            return null;
-        }
-        for (GuiaDeReciclaje actual : guiasDeReciclaje) {
-            if (actual != null && actual.getTituloEInstrucciones() != null &&
-                    actual.getTituloEInstrucciones().equalsIgnoreCase(titulo.trim())) {
-                return actual;
-            }
-        }
-        return null;
     }
 
     public boolean editarGuiaDeReciclaje(int indice, GuiaDeReciclaje nuevaGuia) {
@@ -355,14 +286,27 @@ public class GestorReciclaje {
         return true;
     }
 
-    //CRUD: Entregas de Reciclaje
+    // Gestión de Entregas de Reciclaje
     public boolean crearEntrega(EntregaDeReciclaje entrega) {
-        if (entrega == null || buscarEntrega(entrega) != null) {
+        if (entrega == null) {
             return false;
+        }
+        for (EntregaDeReciclaje actual : entregas) {
+            if (actual != null && actual.equals(entrega)) {
+                return false;
+            }
         }
         EntregaDeReciclaje[] nuevoArreglo = Arrays.copyOf(entregas, entregas.length + 1);
         nuevoArreglo[entregas.length] = entrega;
         this.entregas = nuevoArreglo;
+        return true;
+    }
+
+    public boolean crearEntrega(Usuario usuario, EntregaDeReciclaje entrega) {
+        if (usuario == null || !crearEntrega(entrega)) {
+            return false;
+        }
+        usuario.agregarEntrega(entrega);
         return true;
     }
 
@@ -377,173 +321,20 @@ public class GestorReciclaje {
         return sb.toString();
     }
 
-    public EntregaDeReciclaje buscarEntrega(EntregaDeReciclaje entrega) {
-        if (entrega == null) {
-            return null;
-        }
-        for (EntregaDeReciclaje actual : entregas) {
-            if (actual != null && actual.equals(entrega)) {
-                return actual;
+    //Recolecta todos los reportes levantados por los recolectores para UsuarioDelHogar.visualizarReportes()
+    public ReporteDePuntoCritico[] obtenerTodosLosReportes() {
+        ReporteDePuntoCritico[] todos = new ReporteDePuntoCritico[0];
+        for (Usuario u : usuarios) {
+            if (u instanceof Recolector) {
+                ReporteDePuntoCritico[] reportesRecolector = ((Recolector) u).getReportes();
+                if (reportesRecolector != null && reportesRecolector.length > 0) {
+                    int inicio = todos.length;
+                    todos = Arrays.copyOf(todos, inicio + reportesRecolector.length);
+                    System.arraycopy(reportesRecolector, 0, todos, inicio, reportesRecolector.length);
+                }
             }
         }
-        return null;
-    }
-
-    public EntregaDeReciclaje buscarEntrega(int indice) {
-        if (indice < 0 || indice >= entregas.length) {
-            return null;
-        }
-        return entregas[indice];
-    }
-
-    public EntregaDeReciclaje buscarEntrega(String tipoDeMaterial) {
-        if (tipoDeMaterial == null) {
-            return null;
-        }
-        for (EntregaDeReciclaje actual : entregas) {
-            if (actual != null && actual.getTipoDeMaterial() != null &&
-                    actual.getTipoDeMaterial().equalsIgnoreCase(tipoDeMaterial.trim())) {
-                return actual;
-            }
-        }
-        return null;
-    }
-
-    public boolean editarEntrega(int indice, EntregaDeReciclaje nuevaEntrega) {
-        if (indice < 0 || indice >= entregas.length || nuevaEntrega == null) {
-            return false;
-        }
-        for (int i = 0; i < entregas.length; i++) {
-            if (i != indice && entregas[i] != null && entregas[i].equals(nuevaEntrega)) {
-                return false;
-            }
-        }
-        entregas[indice] = nuevaEntrega;
-        return true;
-    }
-
-    public boolean eliminarEntrega(int indice) {
-        if (indice < 0 || indice >= entregas.length) {
-            return false;
-        }
-        EntregaDeReciclaje[] nuevoArreglo = new EntregaDeReciclaje[entregas.length - 1];
-        for (int i = 0, j = 0; i < entregas.length; i++) {
-            if (i != indice) {
-                nuevoArreglo[j++] = entregas[i];
-            }
-        }
-        this.entregas = nuevoArreglo;
-        return true;
-    }
-
-    //CRUD: Pagos de Reciclaje
-    public boolean crearPago(PagoDeReciclaje pago) {
-        if (pago == null || buscarPago(pago) != null) {
-            return false;
-        }
-        PagoDeReciclaje[] nuevoArreglo = Arrays.copyOf(pagos, pagos.length + 1);
-        nuevoArreglo[pagos.length] = pago;
-        this.pagos = nuevoArreglo;
-        return true;
-    }
-
-    public String consultarPagos() {
-        if (pagos.length == 0) {
-            return "No existen pagos registrados.";
-        }
-        StringBuilder sb = new StringBuilder("Pagos de reciclaje:");
-        for (int i = 0; i < pagos.length; i++) {
-            sb.append("\n[").append(i).append("] ").append(pagos[i]);
-        }
-        return sb.toString();
-    }
-
-    public PagoDeReciclaje buscarPago(PagoDeReciclaje pago) {
-        if (pago == null) {
-            return null;
-        }
-        for (PagoDeReciclaje actual : pagos) {
-            if (actual != null && actual.equals(pago)) {
-                return actual;
-            }
-        }
-        return null;
-    }
-
-    public PagoDeReciclaje buscarPago(int indice) {
-        if (indice < 0 || indice >= pagos.length) {
-            return null;
-        }
-        return pagos[indice];
-    }
-
-    public boolean editarPago(int indice, PagoDeReciclaje nuevoPago) {
-        if (indice < 0 || indice >= pagos.length || nuevoPago == null) {
-            return false;
-        }
-        for (int i = 0; i < pagos.length; i++) {
-            if (i != indice && pagos[i] != null && pagos[i].equals(nuevoPago)) {
-                return false;
-            }
-        }
-        pagos[indice] = nuevoPago;
-        return true;
-    }
-
-    public boolean eliminarPago(int indice) {
-        if (indice < 0 || indice >= pagos.length) {
-            return false;
-        }
-        PagoDeReciclaje[] nuevoArreglo = new PagoDeReciclaje[pagos.length - 1];
-        for (int i = 0, j = 0; i < pagos.length; i++) {
-            if (i != indice) {
-                nuevoArreglo[j++] = pagos[i];
-            }
-        }
-        this.pagos = nuevoArreglo;
-        return true;
-    }
-
-    //
-    public boolean registrarReporte(LugarDeAcopio lugar, ReporteDePuntoCritico reporte) {
-        LugarDeAcopio lugarEncontrado = buscarLugarDeAcopio(lugar);
-        if (lugarEncontrado == null || reporte == null) {
-            return false;
-        }
-        return lugarEncontrado.crearReporte(reporte);
-    }
-
-    public boolean resolverReporte(LugarDeAcopio lugar, ReporteDePuntoCritico reporte, String notaDeResolucion) {
-        LugarDeAcopio lugarEncontrado = buscarLugarDeAcopio(lugar);
-        if (lugarEncontrado == null || reporte == null) {
-            return false;
-        }
-        ReporteDePuntoCritico reporteEncontrado = lugarEncontrado.buscarReporte(reporte);
-        if (reporteEncontrado == null) {
-            return false;
-        }
-        return reporteEncontrado.cerrarReporte(notaDeResolucion);
-    }
-
-    public boolean validarEntrega(EntregaDeReciclaje entrega) {
-        EntregaDeReciclaje entregaEncontrada = buscarEntrega(entrega);
-        if (entregaEncontrada == null) {
-            return false;
-        }
-        entregaEncontrada.setEstado("Validada");
-        return true;
-    }
-
-    public boolean procesarPago(EntregaDeReciclaje entrega, PagoDeReciclaje pago) {
-        EntregaDeReciclaje entregaEncontrada = buscarEntrega(entrega);
-        if (entregaEncontrada == null || pago == null) {
-            return false;
-        }
-        if (pago.generarPago(entregaEncontrada)) {
-            entregaEncontrada.setPagoDeReciclaje(pago);
-            return crearPago(pago);
-        }
-        return false;
+        return todos;
     }
 
     @Override
@@ -552,7 +343,6 @@ public class GestorReciclaje {
                 "\n- Usuarios (" + usuarios.length + ")" +
                 "\n- Lugares de Acopio (" + lugaresDeAcopio.length + ")" +
                 "\n- Guías de Reciclaje (" + guiasDeReciclaje.length + ")" +
-                "\n- Entregas (" + entregas.length + ")" +
-                "\n- Pagos (" + pagos.length + ")";
+                "\n- Entregas (" + entregas.length + ")";
     }
 }

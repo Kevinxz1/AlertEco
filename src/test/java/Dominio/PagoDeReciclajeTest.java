@@ -5,9 +5,6 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-
-import java.util.Date;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -24,34 +21,28 @@ public class PagoDeReciclajeTest {
     @Order(1)
     void testConstructorYGetters() {
         assertNotNull(pago);
+        assertEquals(1, pago.getIdDePago());
+        assertEquals(1.0, pago.getMontoDePago(), 0.001);
         assertTrue(pago.getIdDePago() > 0);
         assertTrue(pago.getMontoDePago() > 0);
-        assertNotNull(pago.getFechaDePago());
-        assertNotNull(pago.getEstadoDePago());
-        assertFalse(pago.getEstadoDePago().trim().isEmpty());
-        assertEquals(pago, pago.consultarPago());
     }
 
     @Test
     @Order(2)
-    void testLogicaDeSettersYValidaciones() {
-        Date nuevaFecha = new Date();
+    void testLogicaDeSettersYCalculoMonto() {
         pago.setIdDePago(10);
         pago.setMontoDePago(18.75);
-        pago.setFechaDePago(nuevaFecha);
-        pago.setEstadoDePago("En proceso");
 
         assertEquals(10, pago.getIdDePago());
-        assertEquals(18.75, pago.getMontoDePago());
-        assertEquals(nuevaFecha, pago.getFechaDePago());
-        assertEquals("En proceso", pago.getEstadoDePago());
+        assertEquals(18.75, pago.getMontoDePago(), 0.001);
 
-        pago.generarPago();
-        assertNotNull(pago.getEstadoDePago());
-        assertFalse(pago.getEstadoDePago().trim().isEmpty());
+        assertEquals(2.50, PagoDeReciclaje.calcularMonto("Plástico", 5.0), 0.001);
+        assertEquals(1.50, PagoDeReciclaje.calcularMonto("Vidrio", 5.0), 0.001);
+        assertEquals(1.25, PagoDeReciclaje.calcularMonto("Papel", 5.0), 0.001);
+        assertEquals(0.0, PagoDeReciclaje.calcularMonto("Plástico", -2.0), 0.001);
 
-        PagoDeReciclaje copia = new PagoDeReciclaje(pago);
-        assertTrue(pago.equals(copia));
+        PagoDeReciclaje mismoId = new PagoDeReciclaje(10, 5.0);
+        assertEquals(pago, mismoId);
     }
 
     @Test
@@ -59,17 +50,12 @@ public class PagoDeReciclajeTest {
     void testSettersConDatosInvalidos() {
         int idInicial = pago.getIdDePago();
         double montoInicial = pago.getMontoDePago();
-        Date fechaInicial = pago.getFechaDePago();
-        String estadoInicial = pago.getEstadoDePago();
 
         pago.setIdDePago(-5);
         pago.setMontoDePago(0);
-        pago.setFechaDePago(null);
-        pago.setEstadoDePago("   ");
+        pago.setMontoDePago(-10.5);
 
         assertEquals(idInicial, pago.getIdDePago());
-        assertEquals(montoInicial, pago.getMontoDePago());
-        assertEquals(fechaInicial, pago.getFechaDePago());
-        assertEquals(estadoInicial, pago.getEstadoDePago());
+        assertEquals(montoInicial, pago.getMontoDePago(), 0.001);
     }
 }

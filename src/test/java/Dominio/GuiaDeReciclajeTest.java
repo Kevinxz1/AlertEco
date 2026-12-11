@@ -45,7 +45,6 @@ public class GuiaDeReciclajeTest {
         assertTrue(guiaTest.toString().contains("Categoría: Vidrio"));
         assertFalse(guiaTest.getCategoria().equals("Plástico"));
 
-        // Verificación de las otras categorías permitidas por la regla de negocio
         guiaTest.setCategoria("Papel");
         assertEquals("Papel", guiaTest.getCategoria());
 
@@ -60,17 +59,26 @@ public class GuiaDeReciclajeTest {
         guiaTest.setTituloEInstrucciones("   ");
         guiaTest.setCategoria("Metal");
 
-        // ID y título conservan los valores válidos previos
         assertEquals(1, guiaTest.getIdDeGuia());
         assertEquals("Enjuagar y aplastar botellas PET antes de depositar.", guiaTest.getTituloEInstrucciones());
         assertTrue(guiaTest.getIdDeGuia() > 0);
         assertNotNull(guiaTest.getTituloEInstrucciones());
 
-        // Según la regla de negocio en setCategoria(), una categoría no permitida asigna "Sin clasificar"
         assertEquals("Sin clasificar", guiaTest.getCategoria());
         assertFalse(guiaTest.getCategoria().equals("Metal"));
 
         guiaTest.setCategoria(null);
         assertEquals("Sin clasificar", guiaTest.getCategoria());
+    }
+
+    @Test
+    @Order(4)
+    public void testEqualsYHashCode() {
+        GuiaDeReciclaje mismoId = new GuiaDeReciclaje(1, "Papel", "Otra descripción.");
+        GuiaDeReciclaje otroId = new GuiaDeReciclaje(2, "Plástico", "Otra guía.");
+
+        assertEquals(guiaTest, mismoId);
+        assertEquals(guiaTest.hashCode(), mismoId.hashCode());
+        assertNotEquals(guiaTest, otroId);
     }
 }

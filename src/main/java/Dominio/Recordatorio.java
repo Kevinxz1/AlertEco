@@ -10,17 +10,15 @@ public class Recordatorio {
     private LocalDateTime fechaYHora;
     private String frecuencia;
 
-    //sin parametros
     public Recordatorio() {
-        this(1, "Sacar residuos reciclables", LocalDateTime.now(), "Semanal");
+        this(1, "Sacar residuos reciclables", LocalDateTime.now().plusDays(1), "Semanal");
     }
 
-    //constructor parametrizado
     public Recordatorio(int idDeRecordatorio, String tituloActividad,
                         LocalDateTime fechaYHora, String frecuencia) {
         this.idDeRecordatorio = 1;
         this.tituloActividad = "Sacar residuos reciclables";
-        this.fechaYHora = LocalDateTime.now();
+        this.fechaYHora = LocalDateTime.now().plusDays(1);
         this.frecuencia = "Semanal";
 
         setIdDeRecordatorio(idDeRecordatorio);
@@ -29,14 +27,6 @@ public class Recordatorio {
         setFrecuencia(frecuencia);
     }
 
-    public Recordatorio(Recordatorio otro) {
-        this(otro != null ? otro.idDeRecordatorio : 1,
-                otro != null ? otro.tituloActividad : "Sacar residuos reciclables",
-                otro != null && otro.fechaYHora != null ? otro.fechaYHora : LocalDateTime.now(),
-                otro != null ? otro.frecuencia : "Semanal");
-    }
-
-    //Get
     public int getIdDeRecordatorio() {
         return idDeRecordatorio;
     }
@@ -53,7 +43,6 @@ public class Recordatorio {
         return frecuencia;
     }
 
-    //Set
     public void setIdDeRecordatorio(int idDeRecordatorio) {
         if (idDeRecordatorio > 0) {
             this.idDeRecordatorio = idDeRecordatorio;
@@ -86,39 +75,6 @@ public class Recordatorio {
         }
     }
 
-    //Métodos de negocio
-    public boolean actualizarRecordatorio(String tituloActividad, String frecuencia) {
-        if (tituloActividad == null || tituloActividad.trim().isEmpty()
-                || frecuencia == null || frecuencia.trim().isEmpty()) {
-            return false;
-        }
-        setTituloActividad(tituloActividad);
-        setFrecuencia(frecuencia);
-        return true;
-    }
-
-    public boolean actualizarRecordatorio(Recordatorio nuevoRecordatorio) {
-        if (nuevoRecordatorio == null) {
-            return false;
-        }
-        setTituloActividad(nuevoRecordatorio.getTituloActividad());
-        setFechaYHora(nuevoRecordatorio.getFechaYHora());
-        setFrecuencia(nuevoRecordatorio.getFrecuencia());
-        return true;
-    }
-
-    public boolean tieneMismaFrecuencia(String frecuencia) {
-        return this.frecuencia != null && frecuencia != null
-                && this.frecuencia.equalsIgnoreCase(frecuencia.trim());
-    }
-
-    public boolean tieneMismaFrecuencia(Recordatorio otroRecordatorio) {
-        if (otroRecordatorio == null) {
-            return false;
-        }
-        return tieneMismaFrecuencia(otroRecordatorio.getFrecuencia());
-    }
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -138,7 +94,7 @@ public class Recordatorio {
 
     @Override
     public String toString() {
-        return "Datos del Recordatorio: " +
+        return "Datos del Recordatorio:" +
                 "\n- ID Recordatorio: " + idDeRecordatorio +
                 "\n- Título Actividad: " + tituloActividad +
                 "\n- Fecha y Hora: " + fechaYHora +

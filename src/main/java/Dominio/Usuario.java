@@ -1,28 +1,27 @@
 package Dominio;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 public abstract class Usuario {
 
-    protected int idUsuario;
-    protected String nombresYApellidos;
-    protected String correoElectronico;
-    protected String telefonoDeContacto;
-    protected String sectorDireccion;
-    protected String contrasena;
-    protected String estadoDeLaCuenta;
+    private int idUsuario;
+    private String nombresYApellidos;
+    private String correoElectronico;
+    private String telefonoDeContacto;
+    private String sectorDireccion;
+    private String contrasena;
+    private String estadoDeLaCuenta;
+    private EntregaDeReciclaje[] entregas;
 
-    //sin parametros
     public Usuario() {
         this(1, "Kevin Galeas", "kevin@gmail.com", "0999999999",
                 "Centro Norte", "12345678", "Activo");
     }
 
-    //constructor parametrizado
     public Usuario(int idUsuario, String nombresYApellidos, String correoElectronico,
                    String telefonoDeContacto, String sectorDireccion, String contrasena,
                    String estadoDeLaCuenta) {
-        // Valores seguros por defecto en caso de recibir algún dato inválido
         this.idUsuario = 1;
         this.nombresYApellidos = "Kevin Galeas";
         this.correoElectronico = "kevin@gmail.com";
@@ -30,6 +29,7 @@ public abstract class Usuario {
         this.sectorDireccion = "Centro Norte";
         this.contrasena = "12345678";
         this.estadoDeLaCuenta = "Activo";
+        this.entregas = new EntregaDeReciclaje[0];
 
         setIdUsuario(idUsuario);
         setNombresYApellidos(nombresYApellidos);
@@ -40,18 +40,6 @@ public abstract class Usuario {
         setEstadoDeLaCuenta(estadoDeLaCuenta);
     }
 
-    //Constructor copia (sobrecarga con parámetro referencia y this)
-    public Usuario(Usuario otro) {
-        this(otro != null ? otro.idUsuario : 1,
-                otro != null ? otro.nombresYApellidos : "Kevin Galeas",
-                otro != null ? otro.correoElectronico : "kevin@gmail.com",
-                otro != null ? otro.telefonoDeContacto : "0999999999",
-                otro != null ? otro.sectorDireccion : "Centro Norte",
-                otro != null ? otro.contrasena : "12345678",
-                otro != null ? otro.estadoDeLaCuenta : "Activo");
-    }
-
-    //Get
     public int getIdUsuario() {
         return idUsuario;
     }
@@ -80,7 +68,10 @@ public abstract class Usuario {
         return estadoDeLaCuenta;
     }
 
-    //Set
+    public EntregaDeReciclaje[] getEntregas() {
+        return entregas;
+    }
+
     public void setIdUsuario(int idUsuario) {
         if (idUsuario > 0) {
             this.idUsuario = idUsuario;
@@ -122,7 +113,6 @@ public abstract class Usuario {
     }
 
     public void setContrasena(String contrasena) {
-        //Validación interna
         if (contrasena != null && contrasena.length() >= 8) {
             this.contrasena = contrasena;
         } else {
@@ -138,47 +128,33 @@ public abstract class Usuario {
         }
     }
 
-    //Métodos de negocio
-    public boolean validarCredenciales(String correo, String contrasena) {
-        return this.correoElectronico != null && this.correoElectronico.equals(correo) &&
-                this.contrasena != null && this.contrasena.equals(contrasena);
+    public void setEntregas(EntregaDeReciclaje[] entregas) {
+        if (entregas != null) {
+            this.entregas = entregas;
+        } else {
+            System.out.println("Error: La lista de entregas no puede ser nula.");
+        }
     }
 
-    //Sobrecarga con parámetro referencia de objeto
-    public boolean validarCredenciales(Usuario otroUsuario) {
-        if (otroUsuario == null) {
+    public boolean agregarEntrega(EntregaDeReciclaje entrega) {
+        if (entrega == null) {
             return false;
         }
-        return validarCredenciales(otroUsuario.getCorreoElectronico(), otroUsuario.getContrasena());
-    }
-
-    public void registrarCuenta() {
-        this.estadoDeLaCuenta = "Activo";
-    }
-
-    public void actualizarCuenta() {
-    }
-
-    //Sobrecarga con parámetro referencia de objeto
-    public boolean actualizarCuenta(Usuario nuevosDatos) {
-        if (nuevosDatos == null) {
-            return false;
+        for (EntregaDeReciclaje actual : entregas) {
+            if (actual != null && actual.equals(entrega)) {
+                return false;
+            }
         }
-        setNombresYApellidos(nuevosDatos.getNombresYApellidos());
-        setCorreoElectronico(nuevosDatos.getCorreoElectronico());
-        setTelefonoDeContacto(nuevosDatos.getTelefonoDeContacto());
-        setSectorDireccion(nuevosDatos.getSectorDireccion());
-        setContrasena(nuevosDatos.getContrasena());
-        setEstadoDeLaCuenta(nuevosDatos.getEstadoDeLaCuenta());
+        EntregaDeReciclaje[] nuevoArreglo = Arrays.copyOf(entregas, entregas.length + 1);
+        nuevoArreglo[entregas.length] = entrega;
+        this.entregas = nuevoArreglo;
         return true;
     }
 
-    public Usuario consultarCuenta() {
-        return this;
-    }
-
-    public void eliminarCuenta() {
-        this.estadoDeLaCuenta = "Inactivo";
+    public boolean validarCredenciales(String correo, String contrasena) {
+        return this.correoElectronico != null && correo != null
+                && this.correoElectronico.equalsIgnoreCase(correo.trim())
+                && this.contrasena != null && this.contrasena.equals(contrasena);
     }
 
     @Override
@@ -200,12 +176,13 @@ public abstract class Usuario {
 
     @Override
     public String toString() {
-        return "Datos del Usuario: " +
+        return "Datos del Usuario:" +
                 "\n- ID: " + idUsuario +
                 "\n- Nombres y Apellidos: " + nombresYApellidos +
                 "\n- Correo Electrónico: " + correoElectronico +
                 "\n- Teléfono: " + telefonoDeContacto +
                 "\n- Sector / Dirección: " + sectorDireccion +
-                "\n- Estado de la Cuenta: " + estadoDeLaCuenta;
+                "\n- Estado de la Cuenta: " + estadoDeLaCuenta +
+                "\n- Entregas realizadas: " + entregas.length;
     }
 }

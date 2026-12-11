@@ -70,7 +70,7 @@ public class RegistroDatos {
         if (usuario == null) {
             return;
         }
-        System.out.println(" ACTUALIZAR DATOS DE LA CUENTA");
+        System.out.println("\nACTUALIZAR DATOS DE LA CUENTA");
 
         String telefono;
         do {

@@ -6,7 +6,6 @@ import Dominio.GuiaDeReciclaje;
 import Dominio.LugarDeAcopio;
 import Dominio.PagoDeReciclaje;
 import Dominio.Recordatorio;
-import Dominio.ReporteDePuntoCritico;
 import Dominio.UsuarioDelHogar;
 import Util.Validador;
 
@@ -20,9 +19,8 @@ public class SubMenuUsuarioHogar {
     private Validador validador;
     private RegistroDatos registroDatos;
     private GestorReciclaje gestor;
-    private int siguienteIdEntrega = 2;
-    private int siguienteIdReporte = 2;
-    private int siguienteIdRecordatorio = 2;
+    private int siguienteIdEntrega = 1;
+    private int siguienteIdRecordatorio = 1;
 
     public SubMenuUsuarioHogar(Scanner scanner, Validador validador,
                                RegistroDatos registroDatos, GestorReciclaje gestor) {
@@ -38,10 +36,10 @@ public class SubMenuUsuarioHogar {
             System.out.println("\nMENÚ USUARIO DEL HOGAR (" + usuario.getNombresYApellidos() + ")");
             System.out.println("1. Gestionar mi cuenta");
             System.out.println("2. Registrar entrega de reciclaje");
-            System.out.println("3. Consultar historial de entregas");
+            System.out.println("3. Consultar mi historial de entregas");
             System.out.println("4. Consultar lugares de acopio y horarios");
             System.out.println("5. Consultar y buscar guías de reciclaje");
-            System.out.println("6. Gestionar reportes de puntos críticos");
+            System.out.println("6. Visualizar reportes de puntos críticos activos");
             System.out.println("7. Configurar recordatorios");
             System.out.println("8. Consultar historial de pagos");
             System.out.println("9. Cerrar sesión");
@@ -56,10 +54,10 @@ public class SubMenuUsuarioHogar {
                     }
                     break;
                 case 2:
-                    registrarEntrega();
+                    registrarEntrega(usuario);
                     break;
                 case 3:
-                    System.out.println("\n" + gestor.consultarEntregas());
+                    consultarMisEntregas(usuario);
                     break;
                 case 4:
                     consultarLugaresDeAcopio();
@@ -68,13 +66,13 @@ public class SubMenuUsuarioHogar {
                     consultarGuias();
                     break;
                 case 6:
-                    gestionarPuntosCriticos();
+                    System.out.println("\n" + usuario.visualizarReportes(gestor.obtenerTodosLosReportes()));
                     break;
                 case 7:
                     gestionarRecordatorios(usuario);
                     break;
                 case 8:
-                    System.out.println("\n" + gestor.consultarPagos());
+                    consultarMisPagos(usuario);
                     break;
                 case 9:
                     System.out.println("Cerrando sesión de Usuario del Hogar...");
@@ -89,23 +87,24 @@ public class SubMenuUsuarioHogar {
         System.out.println("\n--- GESTIÓN DE CUENTA ---");
         System.out.println("1. Consultar perfil");
         System.out.println("2. Actualizar datos");
-        System.out.println("3. Desactivar / eliminar cuenta");
+        System.out.println("3. Eliminar cuenta");
         System.out.println("4. Volver");
         System.out.print("Seleccione: ");
         int op = leerEntero();
 
         switch (op) {
             case 1:
-                System.out.println("\n" + usuario.consultarCuenta());
+                System.out.println("\n" + usuario);
                 break;
             case 2:
                 registroDatos.actualizarCuenta(usuario);
                 break;
             case 3:
-                System.out.print("¿Confirma que desea desactivar su cuenta? (S/N): ");
+                System.out.print("¿Confirma que desea eliminar su cuenta? (S/N): ");
                 if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
-                    usuario.eliminarCuenta();
-                    System.out.println("Cuenta desactivada correctamente. Saliendo de la sesión...");
+                    usuario.setEstadoDeLaCuenta("Inactivo");
+                    gestor.eliminarUsuario(usuario.getCorreoElectronico());
+                    System.out.println("Cuenta eliminada correctamente. Saliendo de la sesión...");
                     return true;
                 }
                 System.out.println("Operación cancelada. La cuenta continúa activa.");
@@ -118,10 +117,10 @@ public class SubMenuUsuarioHogar {
         return false;
     }
 
-    private void registrarEntrega() {
+    private void registrarEntrega(UsuarioDelHogar usuario) {
         LugarDeAcopio[] lugares = gestor.getLugaresDeAcopio();
         if (lugares.length == 0) {
-            System.out.println("No existen lugares de acopio disponibles. Contacte al administrador.");
+            System.out.println("No existen lugares de acopio disponibles en este momento.");
             return;
         }
 
@@ -134,7 +133,7 @@ public class SubMenuUsuarioHogar {
 
         String pesoTexto;
         do {
-            System.out.print("Peso o cantidad aproximada (kg): ");
+            System.out.print("Peso en kg: ");
             pesoTexto = scanner.nextLine().trim();
         } while (!validador.validarDecimalPositivo(pesoTexto));
         double peso = Double.parseDouble(pesoTexto.replace(",", "."));
@@ -146,9 +145,14 @@ public class SubMenuUsuarioHogar {
         }
         System.out.print("Índice del lugar de acopio: ");
         int idxLugar = leerEntero();
-        LugarDeAcopio destino = gestor.buscarLugarDeAcopio(idxLugar);
-        if (destino == null) {
+        if (idxLugar < 0 || idxLugar >= lugares.length) {
             System.out.println("Error: Índice de lugar de acopio inválido.");
+            return;
+        }
+
+        LugarDeAcopio destino = lugares[idxLugar];
+        if ("Inactivo".equalsIgnoreCase(destino.getEstado())) {
+            System.out.println("Error: El lugar de acopio seleccionado se encuentra inactivo.");
             return;
         }
 
@@ -159,15 +163,46 @@ public class SubMenuUsuarioHogar {
         } while (!validador.validarTextoNoVacio(obs, "Observaciones"));
 
         EntregaDeReciclaje nueva = new EntregaDeReciclaje(
-                siguienteIdEntrega++, material, peso, new Date(), "Pendiente", obs,
-                destino, new PagoDeReciclaje(1, 1.0, new Date(), "Pendiente")
+                siguienteIdEntrega++, material, peso, new Date(), obs, destino
         );
 
-        if (gestor.crearEntrega(nueva)) {
-            System.out.println("Entrega registrada correctamente con estado 'Pendiente' (ID: " + nueva.getIdEntrega() + ").");
+        if (gestor.crearEntrega(usuario, nueva)) {
+            System.out.println("Entrega registrada correctamente (ID: " + nueva.getIdEntrega() + ").");
+            System.out.println("Pago generado automáticamente: $" + nueva.consultarPago().getMontoDePago());
         } else {
             System.out.println("No se pudo registrar la entrega.");
         }
+    }
+
+    private void consultarMisEntregas(UsuarioDelHogar usuario) {
+        EntregaDeReciclaje[] entregas = usuario.getEntregas();
+        if (entregas.length == 0) {
+            System.out.println("\nAún no tienes entregas de reciclaje registradas.");
+            return;
+        }
+        System.out.println("\nMIS ENTREGAS DE RECICLAJE:");
+        for (int i = 0; i < entregas.length; i++) {
+            System.out.println("\n[" + i + "] " + entregas[i]);
+        }
+    }
+
+    private void consultarMisPagos(UsuarioDelHogar usuario) {
+        EntregaDeReciclaje[] entregas = usuario.getEntregas();
+        if (entregas.length == 0) {
+            System.out.println("\nNo existen pagos registrados todavía.");
+            return;
+        }
+        double total = 0.0;
+        System.out.println("\nHISTORIAL DE PAGOS POR RECICLAJE:");
+        for (EntregaDeReciclaje e : entregas) {
+            if (e != null && e.consultarPago() != null) {
+                PagoDeReciclaje pago = e.consultarPago();
+                System.out.println("\n- Entrega #" + e.getIdEntrega() + " (" + e.getTipoDeMaterial()
+                        + ", " + e.getPesoEnKg() + " kg)\n" + pago);
+                total += pago.getMontoDePago();
+            }
+        }
+        System.out.printf("%nTotal acumulado: $%.2f%n", total);
     }
 
     private void consultarLugaresDeAcopio() {
@@ -214,84 +249,13 @@ public class SubMenuUsuarioHogar {
             String cat = scanner.nextLine().trim();
             boolean encontro = false;
             for (GuiaDeReciclaje g : guias) {
-                if (g != null && g.perteneceACategoria(cat)) {
+                if (g != null && g.getCategoria().equalsIgnoreCase(cat)) {
                     System.out.println("\n" + g);
                     encontro = true;
                 }
             }
             if (!encontro) {
                 System.out.println("No se encontraron guías para la categoría '" + cat + "'.");
-            }
-        } else {
-            System.out.println("Opción inválida.");
-        }
-    }
-
-    private void gestionarPuntosCriticos() {
-        System.out.println("\nREPORTES DE PUNTOS CRÍTICOS");
-        System.out.println("1. Crear nuevo reporte (H6.1)");
-        System.out.println("2. Consultar reportes por lugar de acopio (H6.2)");
-        System.out.print("Seleccione: ");
-        int op = leerEntero();
-
-        if (op == 1) {
-            LugarDeAcopio[] lugares = gestor.getLugaresDeAcopio();
-            if (lugares.length == 0) {
-                System.out.println("No existen lugares de acopio registrados para asociar el reporte.");
-                return;
-            }
-
-            System.out.println("\nSeleccione el lugar de acopio relacionado al punto crítico:");
-            for (int i = 0; i < lugares.length; i++) {
-                System.out.println("[" + i + "] " + lugares[i].getNombreDelCentroDeAcopio()
-                        + " - " + lugares[i].getDireccionSector());
-            }
-            System.out.print("Índice del lugar de acopio: ");
-            int idxLugar = leerEntero();
-            LugarDeAcopio lugarDestino = gestor.buscarLugarDeAcopio(idxLugar);
-            if (lugarDestino == null) {
-                System.out.println("Error: Índice de lugar de acopio inválido.");
-                return;
-            }
-
-            String sector;
-            do {
-                System.out.print("Sector / referencia de ubicación: ");
-                sector = scanner.nextLine().trim();
-            } while (!validador.validarTextoNoVacio(sector, "Sector"));
-
-            String desc;
-            do {
-                System.out.print("Descripción del problema: ");
-                desc = scanner.nextLine().trim();
-            } while (!validador.validarTextoNoVacio(desc, "Descripción"));
-
-            System.out.print("Nombre de fotografía de evidencia (opcional): ");
-            String foto = scanner.nextLine().trim();
-            if (foto.isEmpty()) {
-                foto = "Sin evidencia";
-            }
-
-            ReporteDePuntoCritico reporte = new ReporteDePuntoCritico(
-                    siguienteIdReporte++, sector, desc, foto, "Abierto", "Sin resolución", new Date()
-            );
-
-            if (gestor.registrarReporte(lugarDestino, reporte)) {
-                System.out.println("Reporte publicado correctamente en '" + lugarDestino.getNombreDelCentroDeAcopio()
-                        + "' con estado 'Abierto' (ID: " + reporte.getIdDeReporte() + ").");
-            } else {
-                System.out.println("No se pudo crear el reporte.");
-            }
-        } else if (op == 2) {
-            boolean hayReportes = false;
-            for (LugarDeAcopio l : gestor.getLugaresDeAcopio()) {
-                if (l != null && l.getReportes().length > 0) {
-                    System.out.println("\n" + l.consultarReportes());
-                    hayReportes = true;
-                }
-            }
-            if (!hayReportes) {
-                System.out.println("No existen reportes de puntos críticos registrados.");
             }
         } else {
             System.out.println("Opción inválida.");
@@ -338,17 +302,19 @@ public class SubMenuUsuarioHogar {
                 break;
 
             case 3:
+                Recordatorio[] recordatorios = usuario.getRecordatorios();
                 System.out.println("\n" + usuario.consultarRecordatorios());
-                if (usuario.getRecordatorios().length == 0) {
+                if (recordatorios.length == 0) {
                     return;
                 }
                 System.out.print("Índice del recordatorio a modificar: ");
                 int idxEdit = leerEntero();
-                Recordatorio actual = usuario.buscarRecordatorio(idxEdit);
-                if (actual == null) {
+                if (idxEdit < 0 || idxEdit >= recordatorios.length) {
                     System.out.println("Índice inválido.");
                     return;
                 }
+                Recordatorio actual = recordatorios[idxEdit];
+
                 String nuevoTitulo;
                 do {
                     System.out.print("Nuevo título: ");
@@ -367,7 +333,9 @@ public class SubMenuUsuarioHogar {
                     nuevaFrec = scanner.nextLine().trim();
                 } while (!validador.validarTextoNoVacio(nuevaFrec, "Frecuencia"));
 
-                Recordatorio editado = new Recordatorio(actual.getIdDeRecordatorio(), nuevoTitulo, nuevaFecha, nuevaFrec);
+                Recordatorio editado = new Recordatorio(
+                        actual.getIdDeRecordatorio(), nuevoTitulo, nuevaFecha, nuevaFrec
+                );
                 if (usuario.editarRecordatorio(idxEdit, editado)) {
                     System.out.println("Recordatorio actualizado correctamente.");
                 }

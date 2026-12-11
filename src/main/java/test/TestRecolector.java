@@ -1,6 +1,8 @@
 package test;
 
+import Dominio.LugarDeAcopio;
 import Dominio.Recolector;
+import Dominio.ReporteDePuntoCritico;
 
 public class TestRecolector {
     public void probarRecolector() {
@@ -15,6 +17,17 @@ public class TestRecolector {
                 "Zona Sur"
         );
 
+        LugarDeAcopio lugar = new LugarDeAcopio(
+                1, "Punto Eco Sur", "Av. Maldonado",
+                "08:00 - 17:00", "Plástico, Cartón", "Activo");
+
+        ReporteDePuntoCritico reporte1 = new ReporteDePuntoCritico(
+                1, "Av. Maldonado y Morán Valverde", "Contenedor desbordado",
+                "foto_sur.jpg", "Abierto", lugar);
+        ReporteDePuntoCritico reporteActualizado = new ReporteDePuntoCritico(
+                1, "Av. Maldonado y Morán Valverde", "Contenedor vaciado y limpio",
+                "foto_sur_resuelto.jpg", "Resuelto", lugar);
+
         System.out.println("TEST RECOLECTOR");
         System.out.println("ID: " + recolector.getIdUsuario());
         System.out.println("Nombre: " + recolector.getNombresYApellidos());
@@ -27,6 +40,17 @@ public class TestRecolector {
 
         recolector.setZonaAsignada("Zona Centro");
         System.out.println("Nueva zona asignada: " + recolector.getZonaAsignada());
+
+        System.out.println("\n[CRUD REPORTES]");
+        System.out.println("Levantar reporte1 (true): " + recolector.levantarReporte(reporte1));
+        System.out.println("Levantar duplicado (false): " + recolector.levantarReporte(reporte1));
+        System.out.println(recolector.consultarReporte());
+
+        System.out.println("\nActualizar reporte índice 0 (true): " + recolector.actualizarReporte(0, reporteActualizado));
+        System.out.println(recolector.consultarReporte());
+
+        System.out.println("\nEliminar reporte índice 0 (true): " + recolector.eliminarReporte(0));
+        System.out.println(recolector.consultarReporte());
 
         System.out.println("\nDetalle completo:\n" + recolector);
         System.out.println("-----------------------");

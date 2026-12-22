@@ -1,4 +1,4 @@
-package Dominio;
+/*package Dominio;
 
 import java.util.Objects;
 
@@ -83,4 +83,4 @@ public class Administrador extends Usuario {
                 "\n- Rol: Administrador" +
                 "\n- Nivel de Acceso: " + nivelAcceso;
     }
-}
+}*/

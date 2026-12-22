@@ -1,4 +1,4 @@
-package test;
+/*package test;
 
 import Dominio.Administrador;
 
@@ -39,4 +39,4 @@ public class TestAdministrador {
         System.out.println("Nuevo nivel de acceso: " + admin.getNivelAcceso());
         System.out.println("------------------------------");
     }
-}
+}*/

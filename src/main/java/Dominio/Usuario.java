@@ -1,43 +1,48 @@
 package Dominio;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 public abstract class Usuario {
 
-    private int idUsuario;
+    public static final int LONGITUD_MINIMA_CONTRASENA = 8;
+
+    private static int contadorUsuarios = 0;
+
+    private final int idUsuario;
     private String nombresYApellidos;
     private String correoElectronico;
     private String telefonoDeContacto;
     private String sectorDireccion;
     private String contrasena;
     private String estadoDeLaCuenta;
-    private EntregaDeReciclaje[] entregas;
 
     public Usuario() {
-        this(1, "Kevin Galeas", "kevin@gmail.com", "0999999999",
+        this("Kevin Galeas", "kevin@gmail.com", "0999999999",
                 "Centro Norte", "12345678", "Activo");
     }
 
-    public Usuario(int idUsuario, String nombresYApellidos, String correoElectronico,
+    public Usuario(String nombresYApellidos, String correoElectronico,
                    String telefonoDeContacto, String sectorDireccion, String contrasena,
                    String estadoDeLaCuenta) {
-        this.idUsuario = 1;
+        contadorUsuarios++;
+        this.idUsuario = contadorUsuarios;
         this.nombresYApellidos = "Kevin Galeas";
         this.correoElectronico = "kevin@gmail.com";
         this.telefonoDeContacto = "0999999999";
         this.sectorDireccion = "Centro Norte";
         this.contrasena = "12345678";
         this.estadoDeLaCuenta = "Activo";
-        this.entregas = new EntregaDeReciclaje[0];
 
-        setIdUsuario(idUsuario);
         setNombresYApellidos(nombresYApellidos);
         setCorreoElectronico(correoElectronico);
         setTelefonoDeContacto(telefonoDeContacto);
         setSectorDireccion(sectorDireccion);
         setContrasena(contrasena);
         setEstadoDeLaCuenta(estadoDeLaCuenta);
+    }
+
+    public static int getContadorUsuarios() {
+        return contadorUsuarios;
     }
 
     public int getIdUsuario() {
@@ -66,18 +71,6 @@ public abstract class Usuario {
 
     public String getEstadoDeLaCuenta() {
         return estadoDeLaCuenta;
-    }
-
-    public EntregaDeReciclaje[] getEntregas() {
-        return entregas;
-    }
-
-    public void setIdUsuario(int idUsuario) {
-        if (idUsuario > 0) {
-            this.idUsuario = idUsuario;
-        } else {
-            System.out.println("Error: El ID del usuario debe ser mayor a 0.");
-        }
     }
 
     public void setNombresYApellidos(String nombresYApellidos) {
@@ -113,10 +106,10 @@ public abstract class Usuario {
     }
 
     public void setContrasena(String contrasena) {
-        if (contrasena != null && contrasena.length() >= 8) {
+        if (contrasena != null && contrasena.length() >= LONGITUD_MINIMA_CONTRASENA) {
             this.contrasena = contrasena;
         } else {
-            System.out.println("Error: La contraseña debe tener al menos 8 caracteres.");
+            System.out.println("Error: La contraseña debe tener al menos " + LONGITUD_MINIMA_CONTRASENA + " caracteres.");
         }
     }
 
@@ -128,28 +121,7 @@ public abstract class Usuario {
         }
     }
 
-    public void setEntregas(EntregaDeReciclaje[] entregas) {
-        if (entregas != null) {
-            this.entregas = entregas;
-        } else {
-            System.out.println("Error: La lista de entregas no puede ser nula.");
-        }
-    }
-
-    public boolean agregarEntrega(EntregaDeReciclaje entrega) {
-        if (entrega == null) {
-            return false;
-        }
-        for (EntregaDeReciclaje actual : entregas) {
-            if (actual != null && actual.equals(entrega)) {
-                return false;
-            }
-        }
-        EntregaDeReciclaje[] nuevoArreglo = Arrays.copyOf(entregas, entregas.length + 1);
-        nuevoArreglo[entregas.length] = entrega;
-        this.entregas = nuevoArreglo;
-        return true;
-    }
+    public abstract String obtenerRol();
 
     public boolean validarCredenciales(String correo, String contrasena) {
         return this.correoElectronico != null && correo != null
@@ -178,11 +150,11 @@ public abstract class Usuario {
     public String toString() {
         return "Datos del Usuario:" +
                 "\n- ID: " + idUsuario +
+                "\n- Rol: " + obtenerRol() +
                 "\n- Nombres y Apellidos: " + nombresYApellidos +
                 "\n- Correo Electrónico: " + correoElectronico +
                 "\n- Teléfono: " + telefonoDeContacto +
                 "\n- Sector / Dirección: " + sectorDireccion +
-                "\n- Estado de la Cuenta: " + estadoDeLaCuenta +
-                "\n- Entregas realizadas: " + entregas.length;
+                "\n- Estado de la Cuenta: " + estadoDeLaCuenta;
     }
 }

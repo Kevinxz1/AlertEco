@@ -6,55 +6,51 @@ import java.util.Date;
 public class TestGestorReciclaje {
 
     public void probarGestorReciclaje() {
-        GestorReciclaje gestor = new GestorReciclaje();
+        GestorReciclaje gestor = GestorReciclaje.getInstancia();
 
         System.out.println("TEST GESTOR DE RECICLAJE");
 
         UsuarioDelHogar usuario = new UsuarioDelHogar(
-                1, "Kevin Galeas", "kevin@mail.com", "0991234567",
+                "Kevin Galeas", "kevin@mail.com", "0991234567",
                 "Quito Norte", "pass1234", "Activo");
         Recolector recolector = new Recolector(
-                2, "Luis Hamilton", "luis@recolector.com", "0987654321",
-                "Ruta Norte", "rec12345", "Activo", "Zona Norte");
+                "Luis Hamilton", "luis@recolector.com", "0987654321",
+                "Ruta Norte", "rec12345", "Activo", Zona.NORTE);
 
         LugarDeAcopio lugar1 = new LugarDeAcopio(
-                1, "Punto Eco Norte", "Av. Amazonas y Naciones Unidas",
-                "08:00 - 17:00", "Plástico, Vidrio, Papel", "Activo");
-        LugarDeAcopio lugarDuplicado = new LugarDeAcopio(
-                1, "Punto Eco Norte", "Av. Amazonas y Naciones Unidas",
-                "08:00 - 17:00", "Plástico, Vidrio, Papel", "Activo");
+                "Punto Eco Norte", "Av. Amazonas y Naciones Unidas", Sector.LA_CAROLINA,
+                "08:00 - 17:00", "Plástico, Vidrio, Papel", EstadoAcopio.DISPONIBLE);
 
         GuiaDeReciclaje guia1 = new GuiaDeReciclaje(
-                101, "Plástico", "Enjuagar y aplastar botellas PET.");
-        ReporteDePuntoCritico reporte1 = new ReporteDePuntoCritico(
-                10, "Esquina Norte", "Contenedor lleno", "evidencia_10.jpg", "Abierto", lugar1);
+                "Plástico", "Enjuagar y aplastar botellas PET.");
         EntregaDeReciclaje entrega1 = new EntregaDeReciclaje(
-                1, "Plástico", 4.0, new Date(), "Botellas limpias", lugar1);
+                "Plástico", 4.0, new Date(), "Botellas limpias", usuario, lugar1);
 
-        // CRUD Usuarios (búsqueda por correo)
+        // CRUD Usuarios
         System.out.println("Crear usuario hogar (true): " + gestor.crearUsuario(usuario));
+        System.out.println("Crear usuario duplicado (false): " + gestor.crearUsuario(usuario));
         System.out.println("Crear recolector (true): " + gestor.crearUsuario(recolector));
         System.out.println("Buscar por correo (no null): " + (gestor.buscarUsuario("kevin@mail.com") != null));
         System.out.println("Iniciar sesión (no null): " + (gestor.iniciarSesion("kevin@mail.com", "pass1234") != null));
 
         UsuarioDelHogar usuarioEditado = new UsuarioDelHogar(
-                1, "Kevin Galeas J.", "kevin@mail.com", "0991234567",
+                "Kevin Galeas J.", "kevin@mail.com", "0991234567",
                 "Quito Centro Norte", "pass1234", "Activo");
         System.out.println("Editar usuario por correo (true): " + gestor.editarUsuario("kevin@mail.com", usuarioEditado));
 
         // CRUD Lugares y Guías
         System.out.println("Crear lugar1 (true): " + gestor.crearLugarDeAcopio(lugar1));
-        System.out.println("Crear lugar duplicado (false): " + gestor.crearLugarDeAcopio(lugarDuplicado));
+        System.out.println("Crear lugar duplicado (false): " + gestor.crearLugarDeAcopio(lugar1));
         System.out.println("Crear guia1 (true): " + gestor.crearGuiaDeReciclaje(guia1));
 
         // Entregas y pago compuesto
-        System.out.println("Crear entrega1 asociada a usuario (true): " + gestor.crearEntrega(usuarioEditado, entrega1));
+        System.out.println("Crear entrega1 (true): " + gestor.crearEntrega(entrega1));
         System.out.println("Pago de entrega1: $" + entrega1.consultarPago().getMontoDePago());
 
-        // Flujo de reportes: Recolector levanta -> Gestor recopila -> UsuarioDelHogar visualiza
-        System.out.println("Recolector levanta reporte1 (true): " + recolector.levantarReporte(reporte1));
-        System.out.println("\nVisualización desde UsuarioDelHogar:\n" +
-                usuarioEditado.visualizarReportes(gestor.obtenerTodosLosReportes()));
+        // Flujo de puntos críticos: Recolector actualiza estado -> Gestor notifica
+        System.out.println("Recolector marca lugar1 como LLENO (true): " +
+                recolector.actualizarEstadoAcopio(lugar1, EstadoAcopio.LLENO));
+        System.out.println("\nNotificación del gestor:\n" + gestor.notificar());
 
         // Eliminación por correo
         System.out.println("\nEliminar usuario por correo (true): " + gestor.eliminarUsuario("kevin@mail.com"));

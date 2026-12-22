@@ -5,7 +5,6 @@ import test.TestGuiaDeReciclaje;
 import test.TestLugarDeAcopio;
 import test.TestRecolector;
 import test.TestRecordatorio;
-import test.TestReporteDePuntoCritico;
 import test.TestUsuarioDelHogar;
 
 public class main {

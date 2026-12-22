@@ -17,7 +17,7 @@ public class RegistroDatos {
         this.validador = validador;
     }
 
-    public UsuarioDelHogar registrarUsuarioHogar(int idAsignado, GestorReciclaje gestor) {
+    public UsuarioDelHogar registrarUsuarioHogar(GestorReciclaje gestor) {
         System.out.println("------------------------------------");
         System.out.println("REGISTRO DEL NUEVO USUARIO DEL HOGAR");
         System.out.println("------------------------------------");
@@ -59,10 +59,11 @@ public class RegistroDatos {
         } while (!validador.validarContrasenia(contrasenia));
 
         UsuarioDelHogar nuevoUsuario = new UsuarioDelHogar(
-                idAsignado, nombreCompleto, correo, telefono, sector, contrasenia, "Activo"
+                nombreCompleto, correo, telefono, sector, contrasenia, "Activo"
         );
 
-        System.out.println("Registro completado con éxito. Bienvenido/a, " + nuevoUsuario.getNombresYApellidos() + ".");
+        System.out.println("Registro completado con éxito (ID: " + nuevoUsuario.getIdUsuario()
+                + "). Bienvenido/a, " + nuevoUsuario.getNombresYApellidos() + ".");
         return nuevoUsuario;
     }
 

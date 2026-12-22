@@ -1,10 +1,7 @@
 package Gui.Console;
 
 import Dominio.GestorReciclaje;
-import Dominio.GuiaDeReciclaje;
-import Dominio.LugarDeAcopio;
 import Dominio.Recolector;
-import Dominio.ReporteDePuntoCritico;
 import Dominio.Usuario;
 import Dominio.UsuarioDelHogar;
 import Util.Validador;
@@ -20,56 +17,15 @@ public class Menu {
     private SubMenuUsuarioHogar menuHogar;
     private SubMenuRecolector menuRecolector;
 
-    private int siguienteIdUsuario = 2;
-
     public Menu() {
         this.scanner = new Scanner(System.in);
         this.validador = new Validador();
-        this.gestor = new GestorReciclaje();
+        this.gestor = GestorReciclaje.getInstancia();
+        this.gestor.inicializar();
         this.registroDatos = new RegistroDatos(scanner, validador);
-
-        inicializarDatosDePrueba();
 
         this.menuHogar = new SubMenuUsuarioHogar(scanner, validador, registroDatos, gestor);
         this.menuRecolector = new SubMenuRecolector(scanner, validador, registroDatos, gestor);
-    }
-
-    private void inicializarDatosDePrueba() {
-        Recolector recolector = new Recolector(
-                200, "Luis Hamilton", "recolector@mail.com",
-                "0987654321", "Quito Norte", "recol123", "Activo", "Zona Norte"
-        );
-        UsuarioDelHogar hogarInicial = new UsuarioDelHogar(
-                1, "Kevin Galeas", "kevin@mail.com",
-                "0991234567", "Quito Norte", "pass1234", "Activo"
-        );
-
-        gestor.crearUsuario(recolector);
-        gestor.crearUsuario(hogarInicial);
-
-        LugarDeAcopio lugarNorte = new LugarDeAcopio(
-                1, "Punto Eco Norte", "Av. Amazonas y Naciones Unidas",
-                "Lunes a Sábado 08:00 - 17:00", "Plástico, Vidrio, Papel", "Activo"
-        );
-        LugarDeAcopio lugarSur = new LugarDeAcopio(
-                2, "Punto Eco Sur", "Av. Maldonado y Morán Valverde",
-                "Lunes a Viernes 09:00 - 18:00", "Cartón, Plástico, Vidrio", "Activo"
-        );
-
-        gestor.crearLugarDeAcopio(lugarNorte);
-        gestor.crearLugarDeAcopio(lugarSur);
-
-        gestor.crearGuiaDeReciclaje(new GuiaDeReciclaje(
-                1, "Plástico", "Botellas PET: enjuagar, aplastar y retirar la tapa."
-        ));
-        gestor.crearGuiaDeReciclaje(new GuiaDeReciclaje(
-                2, "Papel", "Cartón y papel: mantener limpios, secos y doblados."
-        ));
-
-        recolector.levantarReporte(new ReporteDePuntoCritico(
-                1, "Av. Amazonas y Naciones Unidas", "Contenedor de plásticos casi lleno",
-                "evidencia_norte.jpg", "Abierto", lugarNorte
-        ));
     }
 
     public void iniciar() {
@@ -90,9 +46,9 @@ public class Menu {
                     iniciarSesion();
                     break;
                 case 2:
-                    UsuarioDelHogar nuevo = registroDatos.registrarUsuarioHogar(siguienteIdUsuario, gestor);
-                    if (nuevo != null && gestor.crearUsuario(nuevo)) {
-                        siguienteIdUsuario++;
+                    UsuarioDelHogar nuevo = registroDatos.registrarUsuarioHogar(gestor);
+                    if (nuevo != null) {
+                        gestor.crearUsuario(nuevo);
                     }
                     break;
                 case 3:
@@ -122,9 +78,9 @@ public class Menu {
             return;
         }
 
-        if (autenticado instanceof Recolector) {
+        if (autenticado.obtenerRol().equals("Recolector")) {
             menuRecolector.menuRecolector((Recolector) autenticado);
-        } else if (autenticado instanceof UsuarioDelHogar) {
+        } else if (autenticado.obtenerRol().equals("Usuario del Hogar")) {
             menuHogar.menuUsuarioHogar((UsuarioDelHogar) autenticado);
         }
     }

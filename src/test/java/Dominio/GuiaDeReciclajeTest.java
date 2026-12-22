@@ -15,7 +15,6 @@ public class GuiaDeReciclajeTest {
     @BeforeEach
     public void setUp() {
         guiaTest = new GuiaDeReciclaje(
-                1,
                 "Plástico",
                 "Enjuagar y aplastar botellas PET antes de depositar."
         );
@@ -25,21 +24,18 @@ public class GuiaDeReciclajeTest {
     @Order(1)
     public void testConstructorYGetters() {
         assertNotNull(guiaTest);
-        assertEquals(1, guiaTest.getIdDeGuia());
+        assertTrue(guiaTest.getIdDeGuia() > 0);
         assertEquals("Plástico", guiaTest.getCategoria());
         assertEquals("Enjuagar y aplastar botellas PET antes de depositar.", guiaTest.getTituloEInstrucciones());
-        assertTrue(guiaTest.getIdDeGuia() > 0);
         assertFalse(guiaTest.getCategoria().equals("Sin clasificar"));
     }
 
     @Test
     @Order(2)
     public void testLogicaDeSettersYValidaciones() {
-        guiaTest.setIdDeGuia(4);
         guiaTest.setCategoria("Vidrio");
         guiaTest.setTituloEInstrucciones("Separar botellas de vidrio limpias y sin tapas metálicas.");
 
-        assertEquals(4, guiaTest.getIdDeGuia());
         assertEquals("Vidrio", guiaTest.getCategoria());
         assertEquals("Separar botellas de vidrio limpias y sin tapas metálicas.", guiaTest.getTituloEInstrucciones());
         assertTrue(guiaTest.toString().contains("Categoría: Vidrio"));
@@ -55,15 +51,11 @@ public class GuiaDeReciclajeTest {
     @Test
     @Order(3)
     public void testSettersConDatosInvalidos() {
-        guiaTest.setIdDeGuia(-2);
         guiaTest.setTituloEInstrucciones("   ");
         guiaTest.setCategoria("Metal");
 
-        assertEquals(1, guiaTest.getIdDeGuia());
         assertEquals("Enjuagar y aplastar botellas PET antes de depositar.", guiaTest.getTituloEInstrucciones());
-        assertTrue(guiaTest.getIdDeGuia() > 0);
         assertNotNull(guiaTest.getTituloEInstrucciones());
-
         assertEquals("Sin clasificar", guiaTest.getCategoria());
         assertFalse(guiaTest.getCategoria().equals("Metal"));
 
@@ -74,11 +66,10 @@ public class GuiaDeReciclajeTest {
     @Test
     @Order(4)
     public void testEqualsYHashCode() {
-        GuiaDeReciclaje mismoId = new GuiaDeReciclaje(1, "Papel", "Otra descripción.");
-        GuiaDeReciclaje otroId = new GuiaDeReciclaje(2, "Plástico", "Otra guía.");
+        GuiaDeReciclaje otroId = new GuiaDeReciclaje("Plástico", "Otra guía.");
 
-        assertEquals(guiaTest, mismoId);
-        assertEquals(guiaTest.hashCode(), mismoId.hashCode());
+        assertEquals(guiaTest, guiaTest);
+        assertEquals(guiaTest.hashCode(), guiaTest.hashCode());
         assertNotEquals(guiaTest, otroId);
     }
 }

@@ -4,22 +4,28 @@ import java.util.Objects;
 
 public class GuiaDeReciclaje {
 
-    private int idDeGuia;
+    private static int contadorGuias = 0;
+
+    private final int idDeGuia;
     private String categoria;
     private String tituloEInstrucciones;
 
     public GuiaDeReciclaje() {
-        this(1, "Plástico", "Reciclaje de botellas PET: Enjuagar, aplastar y retirar la tapa.");
+        this("Plástico", "Reciclaje de botellas PET: Enjuagar, aplastar y retirar la tapa.");
     }
 
-    public GuiaDeReciclaje(int idDeGuia, String categoria, String tituloEInstrucciones) {
-        this.idDeGuia = 1;
+    public GuiaDeReciclaje(String categoria, String tituloEInstrucciones) {
+        contadorGuias++;
+        this.idDeGuia = contadorGuias;
         this.categoria = "Plástico";
         this.tituloEInstrucciones = "Reciclaje de botellas PET: Enjuagar, aplastar y retirar la tapa.";
 
-        setIdDeGuia(idDeGuia);
         setCategoria(categoria);
         setTituloEInstrucciones(tituloEInstrucciones);
+    }
+
+    public static int getContadorGuias() {
+        return contadorGuias;
     }
 
     public int getIdDeGuia() {
@@ -32,14 +38,6 @@ public class GuiaDeReciclaje {
 
     public String getTituloEInstrucciones() {
         return tituloEInstrucciones;
-    }
-
-    public void setIdDeGuia(int idDeGuia) {
-        if (idDeGuia > 0) {
-            this.idDeGuia = idDeGuia;
-        } else {
-            System.out.println("Error: El ID de la guía debe ser mayor a 0.");
-        }
     }
 
     public void setCategoria(String categoria) {

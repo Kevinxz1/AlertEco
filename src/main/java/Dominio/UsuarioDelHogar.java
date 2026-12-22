@@ -1,5 +1,6 @@
 package Dominio;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -12,10 +13,10 @@ public class UsuarioDelHogar extends Usuario {
         this.recordatorios = new Recordatorio[0];
     }
 
-    public UsuarioDelHogar(int idUsuario, String nombresYApellidos, String correoElectronico,
+    public UsuarioDelHogar(String nombresYApellidos, String correoElectronico,
                            String telefonoDeContacto, String sectorDireccion, String contrasena,
                            String estadoDeLaCuenta) {
-        super(idUsuario, nombresYApellidos, correoElectronico, telefonoDeContacto,
+        super(nombresYApellidos, correoElectronico, telefonoDeContacto,
                 sectorDireccion, contrasena, estadoDeLaCuenta);
         this.recordatorios = new Recordatorio[0];
     }
@@ -32,20 +33,49 @@ public class UsuarioDelHogar extends Usuario {
         }
     }
 
-    // CRUD: Recordatorios (composición)
-    public boolean crearRecordatorio(Recordatorio recordatorio) {
-        if (recordatorio == null) {
-            return false;
+    @Override
+    public String obtenerRol() {
+        return "Usuario del Hogar";
+    }
+
+    public void inicializar() {
+        if (recordatorios.length > 0) {
+            return;
         }
-        for (Recordatorio actual : recordatorios) {
-            if (actual != null && actual.equals(recordatorio)) {
-                return false;
+        crearRecordatorio("Sacar botellas PET", LocalDateTime.now().plusDays(1), "Semanal");
+        crearRecordatorio("Entregar cartón doblado", LocalDateTime.now().plusDays(3), "Quincenal");
+        crearRecordatorio("Separar frascos de vidrio", LocalDateTime.now().plusDays(5), "Semanal");
+        crearRecordatorio("Llevar papel de cuadernos", LocalDateTime.now().plusDays(7), "Mensual");
+        crearRecordatorio("Revisar compost orgánico", LocalDateTime.now().plusDays(10), "Semanal");
+    }
+
+    public boolean validarDuplicado(Object o) {
+        if (o instanceof Recordatorio) {
+            Recordatorio nuevo = (Recordatorio) o;
+            for (Recordatorio actual : recordatorios) {
+                if (actual != null && actual.equals(nuevo)) {
+                    return true;
+                }
             }
+        }
+        return false;
+    }
+
+    // CRUD: Recordatorios (parámetro referencia)
+    public boolean crearRecordatorio(Recordatorio recordatorio) {
+        if (recordatorio == null || validarDuplicado(recordatorio)) {
+            return false;
         }
         Recordatorio[] nuevoArreglo = Arrays.copyOf(recordatorios, recordatorios.length + 1);
         nuevoArreglo[recordatorios.length] = recordatorio;
         this.recordatorios = nuevoArreglo;
         return true;
+    }
+
+    // Sobrecarga CRUD: Recordatorios (parámetros individuales)
+    public boolean crearRecordatorio(String tituloActividad, LocalDateTime fechaYHora, String frecuencia) {
+        Recordatorio nuevo = new Recordatorio(tituloActividad, fechaYHora, frecuencia);
+        return crearRecordatorio(nuevo);
     }
 
     public String consultarRecordatorios() {
@@ -86,24 +116,17 @@ public class UsuarioDelHogar extends Usuario {
         return true;
     }
 
-    // Dependencia: visualiza reportes críticos para evaluar si conviene acudir
-    public String visualizarReportes(ReporteDePuntoCritico[] reportes) {
-        if (reportes == null || reportes.length == 0) {
-            return "No existen reportes de puntos críticos registrados.";
+    // Sobrecarga CRUD: Eliminar por referencia
+    public boolean eliminarRecordatorio(Recordatorio recordatorio) {
+        if (recordatorio == null) {
+            return false;
         }
-        StringBuilder sb = new StringBuilder("Reportes de puntos críticos activos:");
-        int activos = 0;
-        for (int i = 0; i < reportes.length; i++) {
-            ReporteDePuntoCritico reporte = reportes[i];
-            if (reporte != null && !"Resuelto".equalsIgnoreCase(reporte.getEstado())) {
-                sb.append("\n[").append(activos).append("] ").append(reporte);
-                activos++;
+        for (int i = 0; i < recordatorios.length; i++) {
+            if (recordatorios[i] != null && recordatorios[i].equals(recordatorio)) {
+                return eliminarRecordatorio(i);
             }
         }
-        if (activos == 0) {
-            return "No hay alertas activas; todos los puntos críticos han sido resueltos.";
-        }
-        return sb.toString();
+        return false;
     }
 
     @Override
@@ -126,7 +149,6 @@ public class UsuarioDelHogar extends Usuario {
     @Override
     public String toString() {
         return super.toString() +
-                "\n- Rol: Usuario del Hogar" +
                 "\n- Recordatorios (" + recordatorios.length + ")";
     }
 }

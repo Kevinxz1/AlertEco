@@ -4,33 +4,42 @@ import java.util.Objects;
 
 public class LugarDeAcopio {
 
-    private int idDelLugar;
+    private static int contadorLugares = 0;
+
+    private final int idDelLugar;
     private String nombreDelCentroDeAcopio;
-    private String direccionSector;
+    private String direccion;
+    private Sector sector;
     private String horarioDeAtencion;
     private String materialesAceptados;
-    private String estado;
+    private EstadoAcopio estado;
 
     public LugarDeAcopio() {
-        this(1, "Punto Eco Norte", "Av. Amazonas y Naciones Unidas",
-                "Lunes a Sábado 08:00 - 17:00", "Plástico, Vidrio, Papel", "Activo");
+        this("Punto Eco Norte", "Av. Amazonas y Naciones Unidas", Sector.LA_CAROLINA,
+                "Lunes a Sábado 08:00 - 17:00", "Plástico, Vidrio, Papel", EstadoAcopio.DISPONIBLE);
     }
 
-    public LugarDeAcopio(int idDelLugar, String nombreDelCentroDeAcopio, String direccionSector,
-                         String horarioDeAtencion, String materialesAceptados, String estado) {
-        this.idDelLugar = 1;
+    public LugarDeAcopio(String nombreDelCentroDeAcopio, String direccion, Sector sector,
+                         String horarioDeAtencion, String materialesAceptados, EstadoAcopio estado) {
+        contadorLugares++;
+        this.idDelLugar = contadorLugares;
         this.nombreDelCentroDeAcopio = "Punto Eco Norte";
-        this.direccionSector = "Av. Amazonas y Naciones Unidas";
+        this.direccion = "Av. Amazonas y Naciones Unidas";
+        this.sector = Sector.LA_CAROLINA;
         this.horarioDeAtencion = "Lunes a Sábado 08:00 - 17:00";
         this.materialesAceptados = "Plástico, Vidrio, Papel";
-        this.estado = "Activo";
+        this.estado = EstadoAcopio.DISPONIBLE;
 
-        setIdDelLugar(idDelLugar);
         setNombreDelCentroDeAcopio(nombreDelCentroDeAcopio);
-        setDireccionSector(direccionSector);
+        setDireccion(direccion);
+        setSector(sector);
         setHorarioDeAtencion(horarioDeAtencion);
         setMaterialesAceptados(materialesAceptados);
         setEstado(estado);
+    }
+
+    public static int getContadorLugares() {
+        return contadorLugares;
     }
 
     public int getIdDelLugar() {
@@ -41,8 +50,12 @@ public class LugarDeAcopio {
         return nombreDelCentroDeAcopio;
     }
 
-    public String getDireccionSector() {
-        return direccionSector;
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public Sector getSector() {
+        return sector;
     }
 
     public String getHorarioDeAtencion() {
@@ -53,16 +66,8 @@ public class LugarDeAcopio {
         return materialesAceptados;
     }
 
-    public String getEstado() {
+    public EstadoAcopio getEstado() {
         return estado;
-    }
-
-    public void setIdDelLugar(int idDelLugar) {
-        if (idDelLugar > 0) {
-            this.idDelLugar = idDelLugar;
-        } else {
-            System.out.println("Error: El ID del lugar debe ser mayor a 0.");
-        }
     }
 
     public void setNombreDelCentroDeAcopio(String nombreDelCentroDeAcopio) {
@@ -73,11 +78,19 @@ public class LugarDeAcopio {
         }
     }
 
-    public void setDireccionSector(String direccionSector) {
-        if (direccionSector != null && !direccionSector.trim().isEmpty()) {
-            this.direccionSector = direccionSector;
+    public void setDireccion(String direccion) {
+        if (direccion != null && !direccion.trim().isEmpty()) {
+            this.direccion = direccion;
         } else {
-            System.out.println("Error: La dirección o sector no puede estar vacía.");
+            System.out.println("Error: La dirección no puede estar vacía.");
+        }
+    }
+
+    public void setSector(Sector sector) {
+        if (sector != null) {
+            this.sector = sector;
+        } else {
+            System.out.println("Error: El sector no puede ser nulo.");
         }
     }
 
@@ -97,20 +110,20 @@ public class LugarDeAcopio {
         }
     }
 
-    public void setEstado(String estado) {
-        if (estado != null && !estado.trim().isEmpty()) {
+    public void setEstado(EstadoAcopio estado) {
+        if (estado != null) {
             this.estado = estado;
         } else {
-            System.out.println("Error: El estado del lugar de acopio no puede estar vacío.");
+            System.out.println("Error: El estado del lugar de acopio no puede ser nulo.");
         }
     }
 
     public void activar() {
-        this.estado = "Activo";
+        this.estado = EstadoAcopio.DISPONIBLE;
     }
 
     public void desactivar() {
-        this.estado = "Inactivo";
+        this.estado = EstadoAcopio.LLENO;
     }
 
     @Override
@@ -135,7 +148,8 @@ public class LugarDeAcopio {
         return "Datos del Lugar de Acopio:" +
                 "\n- ID del Lugar: " + idDelLugar +
                 "\n- Nombre del Centro de Acopio: " + nombreDelCentroDeAcopio +
-                "\n- Dirección / Sector: " + direccionSector +
+                "\n- Dirección: " + direccion +
+                "\n- Sector: " + sector +
                 "\n- Horario de Atención: " + horarioDeAtencion +
                 "\n- Materiales Aceptados: " + materialesAceptados +
                 "\n- Estado: " + estado;

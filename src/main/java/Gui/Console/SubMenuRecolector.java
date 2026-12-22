@@ -1,10 +1,12 @@
 package Gui.Console;
 
+import Dominio.EstadoAcopio;
 import Dominio.GestorReciclaje;
 import Dominio.GuiaDeReciclaje;
 import Dominio.LugarDeAcopio;
 import Dominio.Recolector;
-import Dominio.ReporteDePuntoCritico;
+import Dominio.Sector;
+import Dominio.Zona;
 import Util.Validador;
 
 import java.util.Scanner;
@@ -15,10 +17,6 @@ public class SubMenuRecolector {
     private Validador validador;
     private RegistroDatos registroDatos;
     private GestorReciclaje gestor;
-
-    private int siguienteIdReporte = 2;
-    private int siguienteIdLugar = 3;
-    private int siguienteIdGuia = 3;
 
     public SubMenuRecolector(Scanner scanner, Validador validador,
                              RegistroDatos registroDatos, GestorReciclaje gestor) {
@@ -32,7 +30,7 @@ public class SubMenuRecolector {
         int opcion;
         do {
             System.out.println("\nMENÚ RECOLECTOR (" + recolector.getNombresYApellidos() + ")");
-            System.out.println("1. Gestionar reportes de puntos críticos");
+            System.out.println("1. Actualizar estado de lugar de acopio / Ver puntos críticos");
             System.out.println("2. Gestionar lugares de acopio");
             System.out.println("3. Gestionar guías de reciclaje");
             System.out.println("4. Consultar entregas registradas");
@@ -44,7 +42,7 @@ public class SubMenuRecolector {
 
             switch (opcion) {
                 case 1:
-                    gestionarReportes(recolector);
+                    gestionarEstadoAcopio(recolector);
                     break;
                 case 2:
                     gestionarLugaresDeAcopio();
@@ -67,136 +65,34 @@ public class SubMenuRecolector {
         } while (opcion != 6);
     }
 
-    private void gestionarReportes(Recolector recolector) {
-        System.out.println("\n--- REPORTES DE PUNTOS CRÍTICOS ---");
-        System.out.println("1. Levantar nuevo reporte");
-        System.out.println("2. Consultar mis reportes");
-        System.out.println("3. Actualizar reporte");
-        System.out.println("4. Eliminar reporte");
+    private void gestionarEstadoAcopio(Recolector recolector) {
+        System.out.println("\n--- ESTADO DE LUGARES DE ACOPIO Y PUNTOS CRÍTICOS ---");
+        System.out.println("1. Actualizar estado de un lugar de acopio");
+        System.out.println("2. Ver reporte de puntos críticos (Lugares LLENOS)");
         System.out.print("Seleccione: ");
         int op = leerEntero();
 
-        switch (op) {
-            case 1:
-                levantarReporte(recolector);
-                break;
-            case 2:
-                System.out.println("\n" + recolector.consultarReporte());
-                break;
-            case 3:
-                actualizarReporte(recolector);
-                break;
-            case 4:
-                eliminarReporte(recolector);
-                break;
-            default:
-                System.out.println("Opción inválida.");
-        }
-    }
-
-    private void levantarReporte(Recolector recolector) {
-        LugarDeAcopio[] lugares = gestor.getLugaresDeAcopio();
-        if (lugares.length == 0) {
-            System.out.println("No existen lugares de acopio registrados para asociar el reporte.");
-            return;
-        }
-
-        System.out.println("\nSeleccione el lugar de acopio afectado:");
-        for (int i = 0; i < lugares.length; i++) {
-            System.out.println("[" + i + "] " + lugares[i].getNombreDelCentroDeAcopio()
-                    + " - " + lugares[i].getDireccionSector() + " (" + lugares[i].getEstado() + ")");
-        }
-        System.out.print("Índice del lugar de acopio: ");
-        int idxLugar = leerEntero();
-        if (idxLugar < 0 || idxLugar >= lugares.length) {
-            System.out.println("Error: Índice de lugar de acopio inválido.");
-            return;
-        }
-
-        String sector;
-        do {
-            System.out.print("Sector / referencia de ubicación: ");
-            sector = scanner.nextLine().trim();
-        } while (!validador.validarTextoNoVacio(sector, "Sector"));
-
-        String descripcion;
-        do {
-            System.out.print("Descripción del problema: ");
-            descripcion = scanner.nextLine().trim();
-        } while (!validador.validarTextoNoVacio(descripcion, "Descripción"));
-
-        System.out.print("Fotografía de evidencia (opcional): ");
-        String foto = scanner.nextLine().trim();
-        if (foto.isEmpty()) {
-            foto = "Sin evidencia";
-        }
-
-        ReporteDePuntoCritico nuevo = new ReporteDePuntoCritico(
-                siguienteIdReporte++, sector, descripcion, foto, "Abierto", lugares[idxLugar]
-        );
-
-        if (recolector.levantarReporte(nuevo)) {
-            System.out.println("Reporte levantado correctamente (ID: " + nuevo.getIdDeReporte() + ").");
+        if (op == 1) {
+            LugarDeAcopio[] lugares = gestor.getLugares();
+            if (lugares.length == 0) {
+                System.out.println("No existen lugares de acopio registrados.");
+                return;
+            }
+            System.out.println("\n" + gestor.consultarLugaresDeAcopio());
+            System.out.print("Índice del lugar de acopio: ");
+            int idx = leerEntero();
+            if (idx < 0 || idx >= lugares.length) {
+                System.out.println("Índice inválido.");
+                return;
+            }
+            EstadoAcopio nuevoEstado = seleccionarEstadoAcopio();
+            if (recolector.actualizarEstadoAcopio(lugares[idx], nuevoEstado)) {
+                System.out.println("Estado actualizado correctamente a " + nuevoEstado + ".");
+            }
+        } else if (op == 2) {
+            System.out.println("\n" + gestor.notificar());
         } else {
-            System.out.println("No se pudo registrar el reporte.");
-        }
-    }
-
-    private void actualizarReporte(Recolector recolector) {
-        ReporteDePuntoCritico[] reportes = recolector.getReportes();
-        if (reportes.length == 0) {
-            System.out.println("No existen reportes registrados para actualizar.");
-            return;
-        }
-        System.out.println("\n" + recolector.consultarReporte());
-        System.out.print("Índice del reporte a actualizar: ");
-        int idx = leerEntero();
-        if (idx < 0 || idx >= reportes.length) {
-            System.out.println("Índice inválido.");
-            return;
-        }
-
-        ReporteDePuntoCritico actual = reportes[idx];
-        String nuevaDesc;
-        do {
-            System.out.print("Nueva descripción del problema: ");
-            nuevaDesc = scanner.nextLine().trim();
-        } while (!validador.validarTextoNoVacio(nuevaDesc, "Descripción"));
-
-        String nuevoEstado;
-        do {
-            System.out.print("Nuevo estado (Abierto / En proceso / Resuelto): ");
-            nuevoEstado = scanner.nextLine().trim();
-        } while (!validador.validarTextoNoVacio(nuevoEstado, "Estado"));
-
-        ReporteDePuntoCritico actualizado = new ReporteDePuntoCritico(
-                actual.getIdDeReporte(),
-                actual.getSectorReferenciaDeUbicacion(),
-                nuevaDesc,
-                actual.getFotografiaDeEvidencia(),
-                nuevoEstado,
-                actual.getLugarDeAcopio()
-        );
-
-        if (recolector.actualizarReporte(idx, actualizado)) {
-            System.out.println("Reporte actualizado correctamente.");
-        } else {
-            System.out.println("No se pudo actualizar el reporte.");
-        }
-    }
-
-    private void eliminarReporte(Recolector recolector) {
-        if (recolector.getReportes().length == 0) {
-            System.out.println("No existen reportes para eliminar.");
-            return;
-        }
-        System.out.println("\n" + recolector.consultarReporte());
-        System.out.print("Índice del reporte a eliminar: ");
-        int idx = leerEntero();
-        if (recolector.eliminarReporte(idx)) {
-            System.out.println("Reporte eliminado correctamente.");
-        } else {
-            System.out.println("Índice inválido.");
+            System.out.println("Opción inválida.");
         }
     }
 
@@ -220,9 +116,11 @@ public class SubMenuRecolector {
 
                 String direccion;
                 do {
-                    System.out.print("Dirección / sector: ");
+                    System.out.print("Dirección: ");
                     direccion = scanner.nextLine().trim();
                 } while (!validador.validarTextoNoVacio(direccion, "Dirección"));
+
+                Sector sector = seleccionarSector();
 
                 String horario;
                 do {
@@ -237,10 +135,10 @@ public class SubMenuRecolector {
                 } while (!validador.validarTextoNoVacio(materiales, "Materiales"));
 
                 LugarDeAcopio nuevo = new LugarDeAcopio(
-                        siguienteIdLugar++, nombre, direccion, horario, materiales, "Activo"
+                        nombre, direccion, sector, horario, materiales, EstadoAcopio.DISPONIBLE
                 );
                 if (gestor.crearLugarDeAcopio(nuevo)) {
-                    System.out.println("Lugar de acopio registrado correctamente.");
+                    System.out.println("Lugar de acopio registrado correctamente (ID: " + nuevo.getIdDelLugar() + ").");
                 }
                 break;
 
@@ -249,7 +147,7 @@ public class SubMenuRecolector {
                 break;
 
             case 3:
-                LugarDeAcopio[] lugares = gestor.getLugaresDeAcopio();
+                LugarDeAcopio[] lugares = gestor.getLugares();
                 if (lugares.length == 0) {
                     System.out.println("No existen lugares de acopio para editar.");
                     return;
@@ -270,9 +168,11 @@ public class SubMenuRecolector {
 
                 String nuevaDir;
                 do {
-                    System.out.print("Nueva dirección / sector: ");
+                    System.out.print("Nueva dirección: ");
                     nuevaDir = scanner.nextLine().trim();
                 } while (!validador.validarTextoNoVacio(nuevaDir, "Dirección"));
+
+                Sector nuevoSector = seleccionarSector();
 
                 String nuevoHorario;
                 do {
@@ -287,7 +187,7 @@ public class SubMenuRecolector {
                 } while (!validador.validarTextoNoVacio(nuevosMat, "Materiales"));
 
                 LugarDeAcopio editado = new LugarDeAcopio(
-                        lugares[idxEdit].getIdDelLugar(), nuevoNombre, nuevaDir,
+                        nuevoNombre, nuevaDir, nuevoSector,
                         nuevoHorario, nuevosMat, lugares[idxEdit].getEstado()
                 );
                 if (gestor.editarLugarDeAcopio(idxEdit, editado)) {
@@ -296,7 +196,7 @@ public class SubMenuRecolector {
                 break;
 
             case 4:
-                LugarDeAcopio[] lista = gestor.getLugaresDeAcopio();
+                LugarDeAcopio[] lista = gestor.getLugares();
                 if (lista.length == 0) {
                     System.out.println("No existen lugares de acopio registrados.");
                     return;
@@ -308,8 +208,8 @@ public class SubMenuRecolector {
                     System.out.println("Índice inválido.");
                     return;
                 }
-                System.out.println("1. Activar lugar");
-                System.out.println("2. Desactivar lugar");
+                System.out.println("1. Activar lugar (DISPONIBLE)");
+                System.out.println("2. Desactivar lugar (LLENO)");
                 System.out.print("Seleccione: ");
                 int accion = leerEntero();
                 if (accion == 1) {
@@ -317,14 +217,14 @@ public class SubMenuRecolector {
                     System.out.println("Lugar activado correctamente.");
                 } else if (accion == 2) {
                     lista[idxEstado].desactivar();
-                    System.out.println("Lugar desactivado correctamente.");
+                    System.out.println("Lugar marcado como lleno.");
                 } else {
                     System.out.println("Opción inválida.");
                 }
                 break;
 
             case 5:
-                if (gestor.getLugaresDeAcopio().length == 0) {
+                if (gestor.getLugares().length == 0) {
                     System.out.println("No existen lugares de acopio para eliminar.");
                     return;
                 }
@@ -366,9 +266,9 @@ public class SubMenuRecolector {
                     inst = scanner.nextLine().trim();
                 } while (!validador.validarTextoNoVacio(inst, "Instrucciones"));
 
-                GuiaDeReciclaje nueva = new GuiaDeReciclaje(siguienteIdGuia++, cat, inst);
+                GuiaDeReciclaje nueva = new GuiaDeReciclaje(cat, inst);
                 if (gestor.crearGuiaDeReciclaje(nueva)) {
-                    System.out.println("Guía registrada correctamente.");
+                    System.out.println("Guía registrada correctamente (ID: " + nueva.getIdDeGuia() + ").");
                 }
                 break;
 
@@ -377,7 +277,7 @@ public class SubMenuRecolector {
                 break;
 
             case 3:
-                GuiaDeReciclaje[] guias = gestor.getGuiasDeReciclaje();
+                GuiaDeReciclaje[] guias = gestor.getGuias();
                 if (guias.length == 0) {
                     System.out.println("No existen guías para editar.");
                     return;
@@ -402,16 +302,14 @@ public class SubMenuRecolector {
                     nuevaInst = scanner.nextLine().trim();
                 } while (!validador.validarTextoNoVacio(nuevaInst, "Instrucciones"));
 
-                GuiaDeReciclaje editada = new GuiaDeReciclaje(
-                        guias[idxEdit].getIdDeGuia(), nuevaCat, nuevaInst
-                );
+                GuiaDeReciclaje editada = new GuiaDeReciclaje(nuevaCat, nuevaInst);
                 if (gestor.editarGuiaDeReciclaje(idxEdit, editada)) {
                     System.out.println("Guía actualizada correctamente.");
                 }
                 break;
 
             case 4:
-                if (gestor.getGuiasDeReciclaje().length == 0) {
+                if (gestor.getGuias().length == 0) {
                     System.out.println("No existen guías para eliminar.");
                     return;
                 }
@@ -446,16 +344,58 @@ public class SubMenuRecolector {
                 registroDatos.actualizarCuenta(recolector);
                 break;
             case 3:
-                String nuevaZona;
-                do {
-                    System.out.print("Nueva zona asignada: ");
-                    nuevaZona = scanner.nextLine().trim();
-                } while (!validador.validarTextoNoVacio(nuevaZona, "Zona asignada"));
+                Zona nuevaZona = seleccionarZona();
                 recolector.setZonaAsignada(nuevaZona);
-                System.out.println("Zona asignada actualizada correctamente.");
+                System.out.println("Zona asignada actualizada correctamente a " + nuevaZona + ".");
                 break;
             default:
                 System.out.println("Opción inválida.");
+        }
+    }
+
+    private Sector seleccionarSector() {
+        System.out.println("Seleccione el sector:");
+        System.out.println("1. LA_CAROLINA");
+        System.out.println("2. EL_EJIDO");
+        System.out.println("3. UNIVERSIDAD_CENTRAL");
+        System.out.println("4. OTRO");
+        System.out.print("Opción: ");
+        int op = leerEntero();
+        switch (op) {
+            case 1: return Sector.LA_CAROLINA;
+            case 2: return Sector.EL_EJIDO;
+            case 3: return Sector.UNIVERSIDAD_CENTRAL;
+            default: return Sector.OTRO;
+        }
+    }
+
+    private EstadoAcopio seleccionarEstadoAcopio() {
+        System.out.println("Seleccione el nuevo estado:");
+        System.out.println("1. VACIO");
+        System.out.println("2. DISPONIBLE");
+        System.out.println("3. LLENO");
+        System.out.print("Opción: ");
+        int op = leerEntero();
+        switch (op) {
+            case 1: return EstadoAcopio.VACIO;
+            case 2: return EstadoAcopio.DISPONIBLE;
+            default: return EstadoAcopio.LLENO;
+        }
+    }
+
+    private Zona seleccionarZona() {
+        System.out.println("Seleccione la zona:");
+        System.out.println("1. NORTE");
+        System.out.println("2. CENTRO");
+        System.out.println("3. SUR");
+        System.out.println("4. VALLES");
+        System.out.print("Opción: ");
+        int op = leerEntero();
+        switch (op) {
+            case 1: return Zona.NORTE;
+            case 2: return Zona.CENTRO;
+            case 3: return Zona.SUR;
+            default: return Zona.VALLES;
         }
     }
 

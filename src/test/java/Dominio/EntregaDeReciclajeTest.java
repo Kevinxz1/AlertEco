@@ -11,90 +11,81 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class EntregaDeReciclajeTest {
 
-    private EntregaDeReciclaje entregaTest;
-    private LugarDeAcopio lugarPrueba;
-    private Date fechaPrueba;
+    private UsuarioDelHogar cliente;
+    private LugarDeAcopio lugar;
+    private EntregaDeReciclaje entrega;
 
     @BeforeEach
-    public void setUp() {
-        fechaPrueba = new Date();
-        lugarPrueba = new LugarDeAcopio(
-                1,
-                "Punto Eco Norte",
-                "Av. Amazonas y Naciones Unidas",
-                "Lunes a Sábado 08:00 - 17:00",
-                "Plástico, Vidrio, Papel, Cartón",
-                "Activo"
+    void setUp() {
+        cliente = new UsuarioDelHogar(
+                "Kevin Galeas", "kevin@gmail.com", "0999999999",
+                "Centro Norte", "12345678", "Activo"
         );
-        entregaTest = new EntregaDeReciclaje(
-                10,
-                "Cartón",
-                15.5,
-                fechaPrueba,
-                "Cajas limpias y dobladas",
-                lugarPrueba
+        lugar = new LugarDeAcopio(
+                "Punto Eco Norte", "Av. Amazonas", Sector.LA_CAROLINA,
+                "08:00 - 17:00", "Plástico, Vidrio, Papel", EstadoAcopio.DISPONIBLE
+        );
+        entrega = new EntregaDeReciclaje(
+                "Plástico", 4.0, new Date(), "Botellas limpias", cliente, lugar
         );
     }
 
     @Test
     @Order(1)
-    public void testConstructorYGetters() {
-        assertNotNull(entregaTest);
-        assertEquals(10, entregaTest.getIdEntrega());
-        assertEquals("Cartón", entregaTest.getTipoDeMaterial());
-        assertEquals(15.5, entregaTest.getPesoEnKg(), 0.001);
-        assertEquals(fechaPrueba, entregaTest.getFechaDeEntrega());
-        assertEquals("Cajas limpias y dobladas", entregaTest.getObservaciones());
-        assertEquals(lugarPrueba, entregaTest.getLugarDeAcopio());
-        assertTrue(entregaTest.getPesoEnKg() > 0);
-
-        // Verifica la composición 1 a 1 con PagoDeReciclaje
-        assertNotNull(entregaTest.consultarPago());
-        assertEquals(10, entregaTest.consultarPago().getIdDePago());
-        assertEquals(3.88, entregaTest.consultarPago().getMontoDePago(), 0.001);
+    void testConstructorYGetters() {
+        assertNotNull(entrega);
+        assertTrue(entrega.getIdEntrega() > 0);
+        assertEquals("Plástico", entrega.getTipoDeMaterial());
+        assertEquals(4.0, entrega.getPesoEnKg(), 0.001);
+        assertNotNull(entrega.getFechaDeEntrega());
+        assertEquals("Botellas limpias", entrega.getObservaciones());
+        assertEquals(cliente, entrega.getCliente());
+        assertEquals(lugar, entrega.getLugar());
+        assertNotNull(entrega.consultarPago());
+        assertEquals(2.0, entrega.consultarPago().getMontoDePago(), 0.001);
     }
 
     @Test
     @Order(2)
-    public void testLogicaDeSettersYValidaciones() {
-        Date nuevaFecha = new Date();
-        LugarDeAcopio nuevoLugar = new LugarDeAcopio(
-                2, "Punto Eco Sur", "Av. Maldonado", "08:00 - 16:00", "Vidrio", "Activo");
+    void testSettersYRecalculoDePago() {
+        entrega.setTipoDeMaterial("Vidrio");
+        entrega.setPesoEnKg(10.0);
+        entrega.setObservaciones("Frascos separados");
 
-        entregaTest.setIdEntrega(25);
-        entregaTest.setTipoDeMaterial("Vidrio");
-        entregaTest.setPesoEnKg(10.0);
-        entregaTest.setFechaDeEntrega(nuevaFecha);
-        entregaTest.setObservaciones("Botellas verdes separadas");
-        entregaTest.setLugarDeAcopio(nuevoLugar);
-
-        assertEquals(25, entregaTest.getIdEntrega());
-        assertEquals("Vidrio", entregaTest.getTipoDeMaterial());
-        assertEquals(10.0, entregaTest.getPesoEnKg(), 0.001);
-        assertEquals(nuevaFecha, entregaTest.getFechaDeEntrega());
-        assertEquals("Botellas verdes separadas", entregaTest.getObservaciones());
-        assertEquals(nuevoLugar, entregaTest.getLugarDeAcopio());
-        assertEquals(25, entregaTest.consultarPago().getIdDePago());
-        assertEquals(3.00, entregaTest.consultarPago().getMontoDePago(), 0.001);
-        assertTrue(entregaTest.toString().contains("Tipo de Material: Vidrio"));
+        assertEquals("Vidrio", entrega.getTipoDeMaterial());
+        assertEquals(10.0, entrega.getPesoEnKg(), 0.001);
+        assertEquals("Frascos separados", entrega.getObservaciones());
+        assertEquals(3.0, entrega.consultarPago().getMontoDePago(), 0.001);
     }
 
     @Test
     @Order(3)
-    public void testSettersConDatosInvalidos() {
-        entregaTest.setIdEntrega(-1);
-        entregaTest.setTipoDeMaterial("   ");
-        entregaTest.setPesoEnKg(-5.0);
-        entregaTest.setFechaDeEntrega(null);
-        entregaTest.setObservaciones("");
-        entregaTest.setLugarDeAcopio(null);
+    void testSettersConDatosInvalidos() {
+        String materialInicial = entrega.getTipoDeMaterial();
+        double pesoInicial = entrega.getPesoEnKg();
+        String obsInicial = entrega.getObservaciones();
 
-        assertEquals(10, entregaTest.getIdEntrega());
-        assertEquals("Cartón", entregaTest.getTipoDeMaterial());
-        assertEquals(15.5, entregaTest.getPesoEnKg(), 0.001);
-        assertNotNull(entregaTest.getFechaDeEntrega());
-        assertEquals("Cajas limpias y dobladas", entregaTest.getObservaciones());
-        assertEquals(lugarPrueba, entregaTest.getLugarDeAcopio());
-        assertFalse(entregaTest.getPesoEnKg() <= 0);
+        entrega.setTipoDeMaterial("   ");
+        entrega.setPesoEnKg(-5.0);
+        entrega.setFechaDeEntrega(null);
+        entrega.setObservaciones("");
+        entrega.setCliente(null);
+        entrega.setLugar(null);
+
+        assertEquals(materialInicial, entrega.getTipoDeMaterial());
+        assertEquals(pesoInicial, entrega.getPesoEnKg(), 0.001);
+        assertEquals(obsInicial, entrega.getObservaciones());
+        assertNotNull(entrega.getFechaDeEntrega());
+        assertNotNull(entrega.getCliente());
+        assertNotNull(entrega.getLugar());
+    }
+
+    @Test
+    @Order(4)
+    void testEqualsYHashCode() {
+        EntregaDeReciclaje otra = new EntregaDeReciclaje();
+        assertEquals(entrega, entrega);
+        assertEquals(entrega.hashCode(), entrega.hashCode());
+        assertNotEquals(entrega, otra);
     }
 }

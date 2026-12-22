@@ -1,8 +1,6 @@
 package test;
 
-import Dominio.LugarDeAcopio;
 import Dominio.Recordatorio;
-import Dominio.ReporteDePuntoCritico;
 import Dominio.UsuarioDelHogar;
 import java.time.LocalDateTime;
 
@@ -10,7 +8,6 @@ public class TestUsuarioDelHogar {
 
     public void probarUsuarioHogar() {
         UsuarioDelHogar usuario = new UsuarioDelHogar(
-                1,
                 "Kevin Galeas",
                 "kevin@mail.com",
                 "0991234567",
@@ -20,11 +17,9 @@ public class TestUsuarioDelHogar {
         );
 
         Recordatorio recordatorio1 = new Recordatorio(
-                1, "Sacar cartón", LocalDateTime.now().plusDays(2), "Semanal");
-        Recordatorio recordatorioDuplicado = new Recordatorio(
-                1, "Duplicado", LocalDateTime.now().plusDays(3), "Diaria");
+                "Sacar cartón", LocalDateTime.now().plusDays(2), "Semanal");
         Recordatorio recordatorioEditado = new Recordatorio(
-                1, "Sacar cartón y plástico", LocalDateTime.now().plusDays(4), "Quincenal");
+                "Sacar cartón y plástico", LocalDateTime.now().plusDays(4), "Quincenal");
 
         System.out.println("TEST USUARIO DEL HOGAR");
         System.out.println("ID: " + usuario.getIdUsuario());
@@ -37,18 +32,9 @@ public class TestUsuarioDelHogar {
 
         System.out.println("\n[CRUD RECORDATORIOS]");
         System.out.println("Crear recordatorio1 (true): " + usuario.crearRecordatorio(recordatorio1));
-        System.out.println("Crear recordatorio duplicado (false): " + usuario.crearRecordatorio(recordatorioDuplicado));
+        System.out.println("Crear recordatorio duplicado (false): " + usuario.crearRecordatorio(recordatorio1));
         System.out.println("Editar recordatorio índice 0 (true): " + usuario.editarRecordatorio(0, recordatorioEditado));
         System.out.println("\n" + usuario.consultarRecordatorios());
-
-        // Dependencia: visualizar reportes activos
-        LugarDeAcopio lugar = new LugarDeAcopio();
-        ReporteDePuntoCritico[] reportes = {
-                new ReporteDePuntoCritico(1, "Av. Amazonas", "Contenedor lleno", "foto1.jpg", "Abierto", lugar),
-                new ReporteDePuntoCritico(2, "Av. Shyris", "Ya limpiado", "foto2.jpg", "Resuelto", lugar)
-        };
-        System.out.println("\n[VISUALIZAR REPORTES ACTIVOS]");
-        System.out.println(usuario.visualizarReportes(reportes));
 
         System.out.println("\nEliminar recordatorio índice 0 (true): " + usuario.eliminarRecordatorio(0));
 

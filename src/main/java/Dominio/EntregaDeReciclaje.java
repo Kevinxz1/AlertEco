@@ -5,37 +5,47 @@ import java.util.Objects;
 
 public class EntregaDeReciclaje {
 
-    private int idEntrega;
+    private static int contadorEntregas = 0;
+
+    private final int idEntrega;
     private String tipoDeMaterial;
     private double pesoEnKg;
     private Date fechaDeEntrega;
     private String observaciones;
-    private LugarDeAcopio lugarDeAcopio;
+    private UsuarioDelHogar cliente;
+    private LugarDeAcopio lugar;
     private PagoDeReciclaje pagoDeReciclaje;
 
     public EntregaDeReciclaje() {
-        this(1, "Plástico", 1.5, new Date(), "Sin observaciones", new LugarDeAcopio());
+        this("Plástico", 1.5, new Date(), "Sin observaciones",
+                new UsuarioDelHogar(), new LugarDeAcopio());
     }
 
-    public EntregaDeReciclaje(int idEntrega, String tipoDeMaterial, double pesoEnKg,
-                              Date fechaDeEntrega, String observaciones, LugarDeAcopio lugarDeAcopio) {
-        this.idEntrega = 1;
+    public EntregaDeReciclaje(String tipoDeMaterial, double pesoEnKg,
+                              Date fechaDeEntrega, String observaciones,
+                              UsuarioDelHogar cliente, LugarDeAcopio lugar) {
+        contadorEntregas++;
+        this.idEntrega = contadorEntregas;
         this.tipoDeMaterial = "Plástico";
         this.pesoEnKg = 1.5;
         this.fechaDeEntrega = new Date();
         this.observaciones = "Sin observaciones";
-        this.lugarDeAcopio = new LugarDeAcopio();
+        this.cliente = new UsuarioDelHogar();
+        this.lugar = new LugarDeAcopio();
 
-        setIdEntrega(idEntrega);
         setTipoDeMaterial(tipoDeMaterial);
         setPesoEnKg(pesoEnKg);
         setFechaDeEntrega(fechaDeEntrega);
         setObservaciones(observaciones);
-        setLugarDeAcopio(lugarDeAcopio);
+        setCliente(cliente);
+        setLugar(lugar);
 
-        // Composición 1 a 1: la entrega genera su propio pago al crearse
         double monto = PagoDeReciclaje.calcularMonto(this.tipoDeMaterial, this.pesoEnKg);
-        this.pagoDeReciclaje = new PagoDeReciclaje(this.idEntrega, monto);
+        this.pagoDeReciclaje = new PagoDeReciclaje(monto);
+    }
+
+    public static int getContadorEntregas() {
+        return contadorEntregas;
     }
 
     public int getIdEntrega() {
@@ -58,23 +68,16 @@ public class EntregaDeReciclaje {
         return observaciones;
     }
 
-    public LugarDeAcopio getLugarDeAcopio() {
-        return lugarDeAcopio;
+    public UsuarioDelHogar getCliente() {
+        return cliente;
+    }
+
+    public LugarDeAcopio getLugar() {
+        return lugar;
     }
 
     public PagoDeReciclaje consultarPago() {
         return pagoDeReciclaje;
-    }
-
-    public void setIdEntrega(int idEntrega) {
-        if (idEntrega > 0) {
-            this.idEntrega = idEntrega;
-            if (this.pagoDeReciclaje != null) {
-                this.pagoDeReciclaje.setIdDePago(idEntrega);
-            }
-        } else {
-            System.out.println("Error: El ID de la entrega debe ser mayor a 0.");
-        }
     }
 
     public void setTipoDeMaterial(String tipoDeMaterial) {
@@ -111,9 +114,17 @@ public class EntregaDeReciclaje {
         }
     }
 
-    public void setLugarDeAcopio(LugarDeAcopio lugarDeAcopio) {
-        if (lugarDeAcopio != null) {
-            this.lugarDeAcopio = lugarDeAcopio;
+    public void setCliente(UsuarioDelHogar cliente) {
+        if (cliente != null) {
+            this.cliente = cliente;
+        } else {
+            System.out.println("Error: El cliente asociado no puede ser nulo.");
+        }
+    }
+
+    public void setLugar(LugarDeAcopio lugar) {
+        if (lugar != null) {
+            this.lugar = lugar;
         } else {
             System.out.println("Error: El lugar de acopio asociado no puede ser nulo.");
         }
@@ -150,8 +161,9 @@ public class EntregaDeReciclaje {
                 "\n- Peso (kg): " + pesoEnKg +
                 "\n- Fecha de Entrega: " + fechaDeEntrega +
                 "\n- Observaciones: " + observaciones +
-                "\n- Lugar de Acopio: " + lugarDeAcopio.getNombreDelCentroDeAcopio() +
-                " (" + lugarDeAcopio.getDireccionSector() + ")" +
+                "\n- Cliente: " + cliente.getNombresYApellidos() +
+                "\n- Lugar de Acopio: " + lugar.getNombreDelCentroDeAcopio() +
+                " (" + lugar.getSector() + ")" +
                 "\n- Pago Asociado: $" + pagoDeReciclaje.getMontoDePago();
     }
 }

@@ -7,7 +7,6 @@ public class TestRecordatorio {
 
     public void probarRecordatorio() {
         Recordatorio recordatorio = new Recordatorio(
-                1,
                 "Recolección de Plásticos",
                 LocalDateTime.now().plusDays(3),
                 "Semanal"
@@ -18,8 +17,8 @@ public class TestRecordatorio {
         System.out.println("Título actividad: " + recordatorio.getTituloActividad());
         System.out.println("Fecha y hora: " + recordatorio.getFechaYHora());
         System.out.println("Frecuencia: " + recordatorio.getFrecuencia());
+        System.out.println("Notificación: " + recordatorio.notificar());
 
-        // Validar que rechaza fechas pasadas
         System.out.println("\nProbando fecha pasada en setter:");
         recordatorio.setFechaYHora(LocalDateTime.now().minusDays(1));
 

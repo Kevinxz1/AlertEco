@@ -8,13 +8,13 @@ public abstract class Usuario {
 
     private static int contadorUsuarios = 0;
 
-    private final int idUsuario;
-    private String nombresYApellidos;
-    private String correoElectronico;
-    private String telefonoDeContacto;
-    private String sectorDireccion;
-    private String contrasena;
-    private String estadoDeLaCuenta;
+    protected final int idUsuario;
+    protected String nombresYApellidos;
+    protected String correoElectronico;
+    protected String telefonoDeContacto;
+    protected String sectorDireccion;
+    protected String contrasena;
+    protected String estadoDeLaCuenta;
 
     public Usuario() {
         this("Kevin Galeas", "kevin@gmail.com", "0999999999",
@@ -123,7 +123,7 @@ public abstract class Usuario {
 
     public abstract String obtenerRol();
 
-    public boolean validarCredenciales(String correo, String contrasena) {
+    public final boolean validarCredenciales(String correo, String contrasena) {
         return this.correoElectronico != null && correo != null
                 && this.correoElectronico.equalsIgnoreCase(correo.trim())
                 && this.contrasena != null && this.contrasena.equals(contrasena);

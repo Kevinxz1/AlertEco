@@ -1,104 +1,47 @@
 package Dominio;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 public class Recolector extends Usuario {
 
-    private String zonaAsignada;
-    private ReporteDePuntoCritico[] reportes;
+    private Zona zonaAsignada;
 
     public Recolector() {
         super();
-        this.zonaAsignada = "Centro Norte";
-        this.reportes = new ReporteDePuntoCritico[0];
+        this.zonaAsignada = Zona.NORTE;
     }
 
-    public Recolector(int idUsuario, String nombresYApellidos, String correoElectronico,
+    public Recolector(String nombresYApellidos, String correoElectronico,
                       String telefonoDeContacto, String sectorDireccion, String contrasena,
-                      String estadoDeLaCuenta, String zonaAsignada) {
-        super(idUsuario, nombresYApellidos, correoElectronico, telefonoDeContacto,
+                      String estadoDeLaCuenta, Zona zonaAsignada) {
+        super(nombresYApellidos, correoElectronico, telefonoDeContacto,
                 sectorDireccion, contrasena, estadoDeLaCuenta);
-        this.zonaAsignada = "Centro Norte";
-        this.reportes = new ReporteDePuntoCritico[0];
+        this.zonaAsignada = Zona.NORTE;
         setZonaAsignada(zonaAsignada);
     }
 
-    public String getZonaAsignada() {
+    public Zona getZonaAsignada() {
         return zonaAsignada;
     }
 
-    public ReporteDePuntoCritico[] getReportes() {
-        return reportes;
-    }
-
-    public void setZonaAsignada(String zonaAsignada) {
-        if (zonaAsignada != null && !zonaAsignada.trim().isEmpty()) {
+    public void setZonaAsignada(Zona zonaAsignada) {
+        if (zonaAsignada != null) {
             this.zonaAsignada = zonaAsignada;
         } else {
-            System.out.println("Error: La zona asignada no puede estar vacía.");
+            System.out.println("Error: La zona asignada no puede ser nula.");
         }
     }
 
-    public void setReportes(ReporteDePuntoCritico[] reportes) {
-        if (reportes != null) {
-            this.reportes = reportes;
-        } else {
-            System.out.println("Error: La lista de reportes no puede ser nula.");
-        }
+    @Override
+    public String obtenerRol() {
+        return "Recolector";
     }
 
-    // CRUD: Reportes de Puntos Críticos
-    public boolean levantarReporte(ReporteDePuntoCritico reporte) {
-        if (reporte == null) {
+    public boolean actualizarEstadoAcopio(LugarDeAcopio lugar, EstadoAcopio nuevoEstado) {
+        if (lugar == null || nuevoEstado == null) {
             return false;
         }
-        for (ReporteDePuntoCritico actual : reportes) {
-            if (actual != null && actual.equals(reporte)) {
-                return false;
-            }
-        }
-        ReporteDePuntoCritico[] nuevoArreglo = Arrays.copyOf(reportes, reportes.length + 1);
-        nuevoArreglo[reportes.length] = reporte;
-        this.reportes = nuevoArreglo;
-        return true;
-    }
-
-    public String consultarReporte() {
-        if (reportes.length == 0) {
-            return "No existen reportes levantados por este recolector.";
-        }
-        StringBuilder sb = new StringBuilder("Reportes levantados por " + getNombresYApellidos() + ":");
-        for (int i = 0; i < reportes.length; i++) {
-            sb.append("\n[").append(i).append("] ").append(reportes[i]);
-        }
-        return sb.toString();
-    }
-
-    public boolean actualizarReporte(int indice, ReporteDePuntoCritico nuevoReporte) {
-        if (indice < 0 || indice >= reportes.length || nuevoReporte == null) {
-            return false;
-        }
-        for (int i = 0; i < reportes.length; i++) {
-            if (i != indice && reportes[i] != null && reportes[i].equals(nuevoReporte)) {
-                return false;
-            }
-        }
-        reportes[indice] = nuevoReporte;
-        return true;
-    }
-
-    public boolean eliminarReporte(int indice) {
-        if (indice < 0 || indice >= reportes.length) {
-            return false;
-        }
-        ReporteDePuntoCritico[] nuevoArreglo = new ReporteDePuntoCritico[reportes.length - 1];
-        for (int i = 0, j = 0; i < reportes.length; i++) {
-            if (i != indice) {
-                nuevoArreglo[j++] = reportes[i];
-            }
-        }
-        this.reportes = nuevoArreglo;
+        lugar.setEstado(nuevoEstado);
         return true;
     }
 
@@ -122,8 +65,6 @@ public class Recolector extends Usuario {
     @Override
     public String toString() {
         return super.toString() +
-                "\n- Rol: Recolector" +
-                "\n- Zona Asignada: " + zonaAsignada +
-                "\n- Reportes levantados (" + reportes.length + ")";
+                "\n- Zona Asignada: " + zonaAsignada;
     }
 }

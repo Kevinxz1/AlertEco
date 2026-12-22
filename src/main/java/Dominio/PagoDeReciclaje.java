@@ -4,19 +4,25 @@ import java.util.Objects;
 
 public class PagoDeReciclaje {
 
-    private int idDePago;
+    private static int contadorPagos = 0;
+
+    private final int idDePago;
     private double montoDePago;
 
     public PagoDeReciclaje() {
-        this(1, 1.0);
+        this(1.0);
     }
 
-    public PagoDeReciclaje(int idDePago, double montoDePago) {
-        this.idDePago = 1;
+    public PagoDeReciclaje(double montoDePago) {
+        contadorPagos++;
+        this.idDePago = contadorPagos;
         this.montoDePago = 1.0;
 
-        setIdDePago(idDePago);
         setMontoDePago(montoDePago);
+    }
+
+    public static int getContadorPagos() {
+        return contadorPagos;
     }
 
     public int getIdDePago() {
@@ -25,14 +31,6 @@ public class PagoDeReciclaje {
 
     public double getMontoDePago() {
         return montoDePago;
-    }
-
-    public void setIdDePago(int idDePago) {
-        if (idDePago > 0) {
-            this.idDePago = idDePago;
-        } else {
-            System.out.println("Error: El ID del pago debe ser mayor a 0.");
-        }
     }
 
     public void setMontoDePago(double montoDePago) {

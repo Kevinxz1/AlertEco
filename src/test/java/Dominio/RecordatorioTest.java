@@ -22,46 +22,43 @@ public class RecordatorioTest {
     @Order(1)
     void testConstructorYGetters() {
         assertNotNull(recordatorio);
-        assertEquals(1, recordatorio.getIdDeRecordatorio());
+        assertTrue(recordatorio.getIdDeRecordatorio() > 0);
         assertEquals("Sacar residuos reciclables", recordatorio.getTituloActividad());
         assertNotNull(recordatorio.getFechaYHora());
         assertTrue(recordatorio.getFechaYHora().isAfter(LocalDateTime.now()));
         assertEquals("Semanal", recordatorio.getFrecuencia());
+        assertTrue(recordatorio.notificar().contains("Sacar residuos reciclables"));
     }
 
     @Test
     @Order(2)
     void testLogicaDeSettersYValidaciones() {
         LocalDateTime fechaFutura = LocalDateTime.now().plusDays(10);
-        recordatorio.setIdDeRecordatorio(4);
         recordatorio.setTituloActividad("Entregar botellas PET");
         recordatorio.setFechaYHora(fechaFutura);
         recordatorio.setFrecuencia("Quincenal");
 
-        assertEquals(4, recordatorio.getIdDeRecordatorio());
         assertEquals("Entregar botellas PET", recordatorio.getTituloActividad());
         assertEquals(fechaFutura, recordatorio.getFechaYHora());
         assertEquals("Quincenal", recordatorio.getFrecuencia());
 
-        Recordatorio mismoId = new Recordatorio(4, "Otro título", LocalDateTime.now().plusDays(5), "Mensual");
-        assertEquals(recordatorio, mismoId);
+        Recordatorio otro = new Recordatorio("Otro título", LocalDateTime.now().plusDays(5), "Mensual");
+        assertEquals(recordatorio, recordatorio);
+        assertNotEquals(recordatorio, otro);
     }
 
     @Test
     @Order(3)
     void testSettersConDatosInvalidos() {
-        int idInicial = recordatorio.getIdDeRecordatorio();
         String tituloInicial = recordatorio.getTituloActividad();
         LocalDateTime fechaInicial = recordatorio.getFechaYHora();
         String frecuenciaInicial = recordatorio.getFrecuencia();
 
-        recordatorio.setIdDeRecordatorio(0);
         recordatorio.setTituloActividad("  ");
         recordatorio.setFechaYHora(null);
         recordatorio.setFechaYHora(LocalDateTime.now().minusDays(2));
         recordatorio.setFrecuencia("");
 
-        assertEquals(idInicial, recordatorio.getIdDeRecordatorio());
         assertEquals(tituloInicial, recordatorio.getTituloActividad());
         assertEquals(fechaInicial, recordatorio.getFechaYHora());
         assertEquals(frecuenciaInicial, recordatorio.getFrecuencia());

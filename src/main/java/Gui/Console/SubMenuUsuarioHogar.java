@@ -1,6 +1,7 @@
 package Gui.Console;
 
 import Dominio.EntregaDeReciclaje;
+import Dominio.EstadoAcopio;
 import Dominio.GestorReciclaje;
 import Dominio.GuiaDeReciclaje;
 import Dominio.LugarDeAcopio;
@@ -19,8 +20,6 @@ public class SubMenuUsuarioHogar {
     private Validador validador;
     private RegistroDatos registroDatos;
     private GestorReciclaje gestor;
-    private int siguienteIdEntrega = 1;
-    private int siguienteIdRecordatorio = 1;
 
     public SubMenuUsuarioHogar(Scanner scanner, Validador validador,
                                RegistroDatos registroDatos, GestorReciclaje gestor) {
@@ -39,7 +38,7 @@ public class SubMenuUsuarioHogar {
             System.out.println("3. Consultar mi historial de entregas");
             System.out.println("4. Consultar lugares de acopio y horarios");
             System.out.println("5. Consultar y buscar guías de reciclaje");
-            System.out.println("6. Visualizar reportes de puntos críticos activos");
+            System.out.println("6. Visualizar reporte de puntos críticos");
             System.out.println("7. Configurar recordatorios");
             System.out.println("8. Consultar historial de pagos");
             System.out.println("9. Cerrar sesión");
@@ -66,7 +65,7 @@ public class SubMenuUsuarioHogar {
                     consultarGuias();
                     break;
                 case 6:
-                    System.out.println("\n" + usuario.visualizarReportes(gestor.obtenerTodosLosReportes()));
+                    System.out.println("\n" + gestor.notificar());
                     break;
                 case 7:
                     gestionarRecordatorios(usuario);
@@ -118,7 +117,7 @@ public class SubMenuUsuarioHogar {
     }
 
     private void registrarEntrega(UsuarioDelHogar usuario) {
-        LugarDeAcopio[] lugares = gestor.getLugaresDeAcopio();
+        LugarDeAcopio[] lugares = gestor.getLugares();
         if (lugares.length == 0) {
             System.out.println("No existen lugares de acopio disponibles en este momento.");
             return;
@@ -141,7 +140,8 @@ public class SubMenuUsuarioHogar {
         System.out.println("\nSeleccione el lugar de acopio destino:");
         for (int i = 0; i < lugares.length; i++) {
             System.out.println("[" + i + "] " + lugares[i].getNombreDelCentroDeAcopio()
-                    + " - " + lugares[i].getDireccionSector() + " (" + lugares[i].getEstado() + ")");
+                    + " - " + lugares[i].getDireccion() + " (" + lugares[i].getSector()
+                    + " | " + lugares[i].getEstado() + ")");
         }
         System.out.print("Índice del lugar de acopio: ");
         int idxLugar = leerEntero();
@@ -151,8 +151,8 @@ public class SubMenuUsuarioHogar {
         }
 
         LugarDeAcopio destino = lugares[idxLugar];
-        if ("Inactivo".equalsIgnoreCase(destino.getEstado())) {
-            System.out.println("Error: El lugar de acopio seleccionado se encuentra inactivo.");
+        if (destino.getEstado() == EstadoAcopio.LLENO) {
+            System.out.println("Error: El lugar de acopio seleccionado se encuentra LLENO.");
             return;
         }
 
@@ -163,10 +163,10 @@ public class SubMenuUsuarioHogar {
         } while (!validador.validarTextoNoVacio(obs, "Observaciones"));
 
         EntregaDeReciclaje nueva = new EntregaDeReciclaje(
-                siguienteIdEntrega++, material, peso, new Date(), obs, destino
+                material, peso, new Date(), obs, usuario, destino
         );
 
-        if (gestor.crearEntrega(usuario, nueva)) {
+        if (gestor.crearEntrega(nueva)) {
             System.out.println("Entrega registrada correctamente (ID: " + nueva.getIdEntrega() + ").");
             System.out.println("Pago generado automáticamente: $" + nueva.consultarPago().getMontoDePago());
         } else {
@@ -175,50 +175,58 @@ public class SubMenuUsuarioHogar {
     }
 
     private void consultarMisEntregas(UsuarioDelHogar usuario) {
-        EntregaDeReciclaje[] entregas = usuario.getEntregas();
-        if (entregas.length == 0) {
-            System.out.println("\nAún no tienes entregas de reciclaje registradas.");
-            return;
-        }
+        EntregaDeReciclaje[] entregas = gestor.getEntregas();
+        boolean encontro = false;
         System.out.println("\nMIS ENTREGAS DE RECICLAJE:");
         for (int i = 0; i < entregas.length; i++) {
-            System.out.println("\n[" + i + "] " + entregas[i]);
+            if (entregas[i] != null && entregas[i].getCliente() != null
+                    && entregas[i].getCliente().equals(usuario)) {
+                System.out.println("\n[" + i + "] " + entregas[i]);
+                encontro = true;
+            }
+        }
+        if (!encontro) {
+            System.out.println("Aún no tienes entregas de reciclaje registradas.");
         }
     }
 
     private void consultarMisPagos(UsuarioDelHogar usuario) {
-        EntregaDeReciclaje[] entregas = usuario.getEntregas();
-        if (entregas.length == 0) {
-            System.out.println("\nNo existen pagos registrados todavía.");
-            return;
-        }
+        EntregaDeReciclaje[] entregas = gestor.getEntregas();
         double total = 0.0;
+        boolean encontro = false;
         System.out.println("\nHISTORIAL DE PAGOS POR RECICLAJE:");
         for (EntregaDeReciclaje e : entregas) {
-            if (e != null && e.consultarPago() != null) {
+            if (e != null && e.getCliente() != null && e.getCliente().equals(usuario)
+                    && e.consultarPago() != null) {
                 PagoDeReciclaje pago = e.consultarPago();
                 System.out.println("\n- Entrega #" + e.getIdEntrega() + " (" + e.getTipoDeMaterial()
                         + ", " + e.getPesoEnKg() + " kg)\n" + pago);
                 total += pago.getMontoDePago();
+                encontro = true;
             }
         }
-        System.out.printf("%nTotal acumulado: $%.2f%n", total);
+        if (!encontro) {
+            System.out.println("No existen pagos registrados todavía.");
+        } else {
+            System.out.printf("%nTotal acumulado: $%.2f%n", total);
+        }
     }
 
     private void consultarLugaresDeAcopio() {
-        LugarDeAcopio[] lugares = gestor.getLugaresDeAcopio();
+        LugarDeAcopio[] lugares = gestor.getLugares();
         if (lugares.length == 0) {
             System.out.println("No existen lugares de acopio registrados.");
             return;
         }
-        System.out.print("Filtrar por sector o material (deje vacío para ver todos): ");
+        System.out.print("Filtrar por sector, dirección o material (deje vacío para ver todos): ");
         String filtro = scanner.nextLine().trim().toLowerCase();
 
         boolean encontro = false;
         for (int i = 0; i < lugares.length; i++) {
             LugarDeAcopio l = lugares[i];
             if (filtro.isEmpty()
-                    || l.getDireccionSector().toLowerCase().contains(filtro)
+                    || l.getDireccion().toLowerCase().contains(filtro)
+                    || l.getSector().toString().toLowerCase().contains(filtro)
                     || l.getMaterialesAceptados().toLowerCase().contains(filtro)
                     || l.getNombreDelCentroDeAcopio().toLowerCase().contains(filtro)) {
                 System.out.println("\n[" + i + "] " + l);
@@ -231,7 +239,7 @@ public class SubMenuUsuarioHogar {
     }
 
     private void consultarGuias() {
-        GuiaDeReciclaje[] guias = gestor.getGuiasDeReciclaje();
+        GuiaDeReciclaje[] guias = gestor.getGuias();
         if (guias.length == 0) {
             System.out.println("No existen guías de reciclaje publicadas.");
             return;
@@ -291,9 +299,10 @@ public class SubMenuUsuarioHogar {
                     frecuencia = "Única";
                 }
 
-                Recordatorio rec = new Recordatorio(siguienteIdRecordatorio++, titulo, fecha, frecuencia);
+                Recordatorio rec = new Recordatorio(titulo, fecha, frecuencia);
                 if (usuario.crearRecordatorio(rec)) {
                     System.out.println("Recordatorio programado correctamente.");
+                    System.out.println(rec.notificar());
                 }
                 break;
 
@@ -313,7 +322,6 @@ public class SubMenuUsuarioHogar {
                     System.out.println("Índice inválido.");
                     return;
                 }
-                Recordatorio actual = recordatorios[idxEdit];
 
                 String nuevoTitulo;
                 do {
@@ -333,9 +341,7 @@ public class SubMenuUsuarioHogar {
                     nuevaFrec = scanner.nextLine().trim();
                 } while (!validador.validarTextoNoVacio(nuevaFrec, "Frecuencia"));
 
-                Recordatorio editado = new Recordatorio(
-                        actual.getIdDeRecordatorio(), nuevoTitulo, nuevaFecha, nuevaFrec
-                );
+                Recordatorio editado = new Recordatorio(nuevoTitulo, nuevaFecha, nuevaFrec);
                 if (usuario.editarRecordatorio(idxEdit, editado)) {
                     System.out.println("Recordatorio actualizado correctamente.");
                 }

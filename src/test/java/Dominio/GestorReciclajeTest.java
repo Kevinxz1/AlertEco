@@ -13,22 +13,26 @@ public class GestorReciclajeTest {
     private LugarDeAcopio lugar;
     private GuiaDeReciclaje guia;
     private EntregaDeReciclaje entrega;
-    private ReporteDePuntoCritico reporte;
 
     @BeforeEach
     void setUp() {
-        gestor = new GestorReciclaje();
+        gestor = GestorReciclaje.getInstancia();
+        gestor.setUsuarios(new Usuario[0]);
+        gestor.setLugares(new LugarDeAcopio[0]);
+        gestor.setGuias(new GuiaDeReciclaje[0]);
+        gestor.setEntregas(new EntregaDeReciclaje[0]);
+
         usuario = new UsuarioDelHogar(
-                1, "Kevin Galeas", "kevin@gmail.com", "0999999999",
+                "Kevin Galeas", "kevin@gmail.com", "0999999999",
                 "Centro Norte", "12345678", "Activo");
         recolector = new Recolector(
-                2, "Luis Hamilton", "luis@recolector.com", "0987654321",
-                "Ruta Norte", "rec12345", "Activo", "Zona Norte");
+                "Luis Hamilton", "luis@recolector.com", "0987654321",
+                "Ruta Norte", "rec12345", "Activo", Zona.NORTE);
         lugar = new LugarDeAcopio(
-                1, "Punto Eco Norte", "Av. Amazonas", "08:00 - 17:00", "Plástico", "Activo");
-        guia = new GuiaDeReciclaje(1, "Plástico", "Enjuagar y aplastar botellas PET");
-        entrega = new EntregaDeReciclaje(1, "Plástico", 4.0, new Date(), "Botellas limpias", lugar);
-        reporte = new ReporteDePuntoCritico(1, "Esquina Norte", "Contenedor lleno", "foto1.jpg", "Abierto", lugar);
+                "Punto Eco Norte", "Av. Amazonas", Sector.LA_CAROLINA,
+                "08:00 - 17:00", "Plástico", EstadoAcopio.DISPONIBLE);
+        guia = new GuiaDeReciclaje("Plástico", "Enjuagar y aplastar botellas PET");
+        entrega = new EntregaDeReciclaje("Plástico", 4.0, new Date(), "Botellas limpias", usuario, lugar);
     }
 
     @Test
@@ -42,7 +46,7 @@ public class GestorReciclajeTest {
         assertNull(gestor.iniciarSesion("kevin@gmail.com", "claveIncorrecta"));
 
         UsuarioDelHogar editado = new UsuarioDelHogar(
-                1, "Kevin Galeas J.", "kevin.nuevo@gmail.com", "0999999999",
+                "Kevin Galeas J.", "kevin.nuevo@gmail.com", "0999999999",
                 "Quito Norte", "12345678", "Activo");
         assertTrue(gestor.editarUsuario("kevin@gmail.com", editado));
         assertNull(gestor.buscarUsuario("kevin@gmail.com"));
@@ -57,15 +61,16 @@ public class GestorReciclajeTest {
     void testCrudLugares() {
         assertTrue(gestor.crearLugarDeAcopio(lugar));
         assertFalse(gestor.crearLugarDeAcopio(lugar)); // Duplicado
-        assertEquals(1, gestor.getLugaresDeAcopio().length);
+        assertEquals(1, gestor.getLugares().length);
 
         LugarDeAcopio lugarEditado = new LugarDeAcopio(
-                1, "Punto Eco Centro", "Av. Patria", "09:00 - 18:00", "Vidrio", "Activo");
+                "Punto Eco Centro", "Av. Patria", Sector.EL_EJIDO,
+                "09:00 - 18:00", "Vidrio", EstadoAcopio.DISPONIBLE);
         assertTrue(gestor.editarLugarDeAcopio(0, lugarEditado));
-        assertEquals("Punto Eco Centro", gestor.getLugaresDeAcopio()[0].getNombreDelCentroDeAcopio());
+        assertEquals("Punto Eco Centro", gestor.getLugares()[0].getNombreDelCentroDeAcopio());
 
         assertTrue(gestor.eliminarLugarDeAcopio(0));
-        assertEquals(0, gestor.getLugaresDeAcopio().length);
+        assertEquals(0, gestor.getLugares().length);
     }
 
     @Test
@@ -74,36 +79,31 @@ public class GestorReciclajeTest {
         assertFalse(gestor.crearGuiaDeReciclaje(guia)); // Duplicado
         assertTrue(gestor.consultarGuiasDeReciclaje().contains("Enjuagar y aplastar botellas PET"));
 
-        GuiaDeReciclaje guiaEditada = new GuiaDeReciclaje(1, "Vidrio", "Separar por color.");
+        GuiaDeReciclaje guiaEditada = new GuiaDeReciclaje("Vidrio", "Separar por color.");
         assertTrue(gestor.editarGuiaDeReciclaje(0, guiaEditada));
-        assertEquals("Vidrio", gestor.getGuiasDeReciclaje()[0].getCategoria());
+        assertEquals("Vidrio", gestor.getGuias()[0].getCategoria());
 
         assertTrue(gestor.eliminarGuiaDeReciclaje(0));
-        assertEquals(0, gestor.getGuiasDeReciclaje().length);
+        assertEquals(0, gestor.getGuias().length);
     }
 
     @Test
     void testEntregasYPagoCompuesto() {
         assertTrue(gestor.crearUsuario(usuario));
-        assertTrue(gestor.crearEntrega(usuario, entrega));
-        assertFalse(gestor.crearEntrega(usuario, entrega)); // Duplicada
+        assertTrue(gestor.crearEntrega(entrega));
+        assertFalse(gestor.crearEntrega(entrega)); // Duplicada
 
         assertEquals(1, gestor.getEntregas().length);
-        assertEquals(1, usuario.getEntregas().length);
-        assertEquals(2.0, entrega.consultarPago().getMontoDePago(), 0.001); // 4.0 kg plástico * 0.50
+        assertEquals(2.0, entrega.consultarPago().getMontoDePago(), 0.001);
     }
 
     @Test
-    void testVisibilidadDeReportesEntreRecolectorYUsuarioDelHogar() {
-        assertTrue(gestor.crearUsuario(usuario));
-        assertTrue(gestor.crearUsuario(recolector));
-        assertTrue(recolector.levantarReporte(reporte));
+    void testReportePuntoCriticoYNotificar() {
+        assertTrue(gestor.crearLugarDeAcopio(lugar));
+        assertTrue(recolector.actualizarEstadoAcopio(lugar, EstadoAcopio.LLENO));
 
-        ReporteDePuntoCritico[] todos = gestor.obtenerTodosLosReportes();
-        assertEquals(1, todos.length);
-
-        String vista = usuario.visualizarReportes(todos);
-        assertTrue(vista.contains("Contenedor lleno"));
-        assertTrue(vista.contains("Punto Eco Norte"));
+        String reporte = gestor.notificar();
+        assertTrue(reporte.contains("Punto Eco Norte"));
+        assertTrue(reporte.contains("LLENO"));
     }
 }

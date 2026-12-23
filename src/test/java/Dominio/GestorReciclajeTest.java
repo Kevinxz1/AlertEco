@@ -16,11 +16,7 @@ public class GestorReciclajeTest {
 
     @BeforeEach
     void setUp() {
-        gestor = GestorReciclaje.getInstancia();
-        gestor.setUsuarios(new Usuario[0]);
-        gestor.setLugares(new LugarDeAcopio[0]);
-        gestor.setGuias(new GuiaDeReciclaje[0]);
-        gestor.setEntregas(new EntregaDeReciclaje[0]);
+        gestor = new GestorReciclaje();
 
         usuario = new UsuarioDelHogar(
                 "Kevin Galeas", "kevin@gmail.com", "0999999999",
@@ -105,5 +101,35 @@ public class GestorReciclajeTest {
         String reporte = gestor.notificar();
         assertTrue(reporte.contains("Punto Eco Norte"));
         assertTrue(reporte.contains("LLENO"));
+    }
+
+    @Test
+    void testInicializar() {
+        gestor.inicializar();
+        assertEquals(5, gestor.getUsuarios().length);
+        assertEquals(5, gestor.getLugares().length);
+        assertEquals(5, gestor.getGuias().length);
+        assertEquals(5, gestor.getEntregas().length);
+
+        // No debe duplicar si se llama otra vez
+        gestor.inicializar();
+        assertEquals(5, gestor.getUsuarios().length);
+    }
+
+    @Test
+    void testCrudEntregasYSobrecargasPorReferencia() {
+        assertTrue(gestor.crearUsuario(usuario));
+        assertTrue(gestor.crearEntrega(entrega));
+
+        EntregaDeReciclaje editada = new EntregaDeReciclaje(
+                "Vidrio", 6.0, new Date(), "Frascos limpios", usuario, lugar);
+        assertTrue(gestor.editarEntrega(0, editada));
+        assertEquals("Vidrio", gestor.getEntregas()[0].getTipoDeMaterial());
+
+        assertTrue(gestor.eliminarEntrega(editada));
+        assertEquals(0, gestor.getEntregas().length);
+
+        assertTrue(gestor.eliminarUsuario(usuario));
+        assertEquals(0, gestor.getUsuarios().length);
     }
 }

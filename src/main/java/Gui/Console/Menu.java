@@ -20,7 +20,7 @@ public class Menu {
     public Menu() {
         this.scanner = new Scanner(System.in);
         this.validador = new Validador();
-        this.gestor = GestorReciclaje.getInstancia();
+        this.gestor = new GestorReciclaje();
         this.gestor.inicializar();
         this.registroDatos = new RegistroDatos(scanner, validador);
 
@@ -31,10 +31,10 @@ public class Menu {
     public void iniciar() {
         int opcion;
         do {
-            System.out.println("\noooooooooooooooooooooooooooooooooooo");
-            System.out.println("        SISTEMA ALERT-ECO");
-            System.out.println("oooooooooooooooooooooooooooooooooooooo");
-            System.out.println("1. Iniciar sesión");
+            System.out.println("\n════════════════════════════════════════");
+            System.out.println("           SISTEMA ALERT-ECO");
+            System.out.println("════════════════════════════════════════");
+            System.out.println("1. Iniciar sesión (H1)");
             System.out.println("2. Registrar cuenta de Usuario del Hogar");
             System.out.println("3. Salir");
             System.out.print("Seleccione una opción: ");
@@ -52,7 +52,7 @@ public class Menu {
                     }
                     break;
                 case 3:
-                    System.out.println("Saliendo del sistema AlertEco");
+                    System.out.println("Saliendo del sistema AlertEco...");
                     break;
                 default:
                     System.out.println("Opción incorrecta. Intente de nuevo.");

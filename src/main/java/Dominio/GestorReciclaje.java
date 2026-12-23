@@ -5,8 +5,6 @@ import java.util.Date;
 
 public class GestorReciclaje implements Notificar {
 
-    private static GestorReciclaje instancia;
-
     private Usuario[] usuarios;
     private int contadorUsuarios;
     private EntregaDeReciclaje[] entregas;
@@ -16,7 +14,7 @@ public class GestorReciclaje implements Notificar {
     private GuiaDeReciclaje[] guias;
     private int contadorGuias;
 
-    private GestorReciclaje() {
+    public GestorReciclaje() {
         this.usuarios = new Usuario[0];
         this.lugares = new LugarDeAcopio[0];
         this.guias = new GuiaDeReciclaje[0];
@@ -25,13 +23,6 @@ public class GestorReciclaje implements Notificar {
         this.contadorLugares = 0;
         this.contadorGuias = 0;
         this.contadorEntregas = 0;
-    }
-
-    public static GestorReciclaje getInstancia() {
-        if (instancia == null) {
-            instancia = new GestorReciclaje();
-        }
-        return instancia;
     }
 
     public Usuario[] getUsuarios() {
@@ -141,7 +132,6 @@ public class GestorReciclaje implements Notificar {
         return false;
     }
 
-    // Precarga al menos 5 objetos por cada asociación si aún no están cargados
     public void inicializar() {
         if (contadorUsuarios > 0 || contadorLugares > 0 || contadorGuias > 0 || contadorEntregas > 0) {
             return;

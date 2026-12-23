@@ -6,7 +6,7 @@ import java.util.Date;
 public class TestGestorReciclaje {
 
     public void probarGestorReciclaje() {
-        GestorReciclaje gestor = GestorReciclaje.getInstancia();
+        GestorReciclaje gestor = new GestorReciclaje();
 
         System.out.println("TEST GESTOR DE RECICLAJE");
 

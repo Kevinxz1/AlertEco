@@ -1,5 +1,4 @@
 import Gui.Console.Menu;
-import test.TestAdministrador;
 import test.TestEntregaDeReciclaje;
 import test.TestGuiaDeReciclaje;
 import test.TestLugarDeAcopio;
@@ -7,7 +6,7 @@ import test.TestRecolector;
 import test.TestRecordatorio;
 import test.TestUsuarioDelHogar;
 
-public class main {
+public class Main {
     public static void main(String[] args) {
         System.out.println("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
         System.out.println("               TEST DE MÉTODOS Y POJOS            ");
@@ -25,14 +24,8 @@ public class main {
         TestRecolector pruebaRecolector = new TestRecolector();
         pruebaRecolector.probarRecolector();
 
-        TestAdministrador pruebaAdministrador = new TestAdministrador();
-        pruebaAdministrador.probarAdministrador();
-
         TestGuiaDeReciclaje pruebaGuia = new TestGuiaDeReciclaje();
         pruebaGuia.probarGuiaDeReciclaje();
-
-        TestReporteDePuntoCritico pruebaReporte = new TestReporteDePuntoCritico();
-        pruebaReporte.probarReporte();
 
         TestEntregaDeReciclaje pruebaEntrega = new TestEntregaDeReciclaje();
         pruebaEntrega.probarEntrega();

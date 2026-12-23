@@ -34,7 +34,7 @@ public class Menu {
             System.out.println("\noooooooooooooooooooooooooooooooooooo");
             System.out.println("        SISTEMA ALERT-ECO");
             System.out.println("oooooooooooooooooooooooooooooooooooooo");
-            System.out.println("1. Iniciar sesión (H1)");
+            System.out.println("1. Iniciar sesión");
             System.out.println("2. Registrar cuenta de Usuario del Hogar");
             System.out.println("3. Salir");
             System.out.print("Seleccione una opción: ");

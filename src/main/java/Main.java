@@ -1,40 +1,33 @@
 import Gui.Console.Menu;
-import test.TestEntregaDeReciclaje;
-import test.TestGuiaDeReciclaje;
-import test.TestLugarDeAcopio;
-import test.TestRecolector;
-import test.TestRecordatorio;
-import test.TestUsuarioDelHogar;
 
+/**
+ * Punto de entrada principal del sistema de gestión de reciclaje Alert-Eco.
+ */
 public class Main {
+
     public static void main(String[] args) {
-        System.out.println("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
-        System.out.println("               TEST DE MÉTODOS Y POJOS            ");
-        System.out.println("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
+        mostrarBienvenida();
 
-        TestUsuarioDelHogar pruebaUsuario = new TestUsuarioDelHogar();
-        pruebaUsuario.probarUsuarioHogar();
+        Menu menuPrincipal = new Menu();
+        menuPrincipal.iniciar();
 
-        TestRecordatorio pruebaRecordatorio = new TestRecordatorio();
-        pruebaRecordatorio.probarRecordatorio();
+        mostrarDespedida();
+    }
 
-        TestLugarDeAcopio pruebaLugar = new TestLugarDeAcopio();
-        pruebaLugar.probarLugarDeAcopio();
+    private static void mostrarBienvenida() {
+        System.out.println("╔══════════════════════════════════════════════════════╗");
+        System.out.println("║                    ALERT-ECO v1.0                    ║");
+        System.out.println("║       Sistema Inteligente de Gestión de Reciclaje    ║");
+        System.out.println("╠══════════════════════════════════════════════════════╣");
+        System.out.println("║  Cuentas precargadas para demostración:              ║");
+        System.out.println("║   • Hogar      : kevin@gmail.com   | Clave: 12345678 ║");
+        System.out.println("║   • Recolector : carlos@gmail.com  | Clave: 12345678 ║");
+        System.out.println("╚══════════════════════════════════════════════════════╝");
+    }
 
-        TestRecolector pruebaRecolector = new TestRecolector();
-        pruebaRecolector.probarRecolector();
-
-        TestGuiaDeReciclaje pruebaGuia = new TestGuiaDeReciclaje();
-        pruebaGuia.probarGuiaDeReciclaje();
-
-        TestEntregaDeReciclaje pruebaEntrega = new TestEntregaDeReciclaje();
-        pruebaEntrega.probarEntrega();
-
-        System.out.println("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
-        System.out.println("       FIN DE TEST - Ojala y corra :(             ");
-        System.out.println("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
-
-        Menu menu = new Menu();
-        menu.iniciar();
+    private static void mostrarDespedida() {
+        System.out.println("\n╔══════════════════════════════════════════════════════╗");
+        System.out.println("║     Gracias por usar Alert-Eco. ¡Hasta pronto!       ║");
+        System.out.println("╚══════════════════════════════════════════════════════╝");
     }
 }
